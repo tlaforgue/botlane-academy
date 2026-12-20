@@ -12,27 +12,146 @@ export async function getStaticPaths() {
 }
 
 const { champion } = Astro.props;
-const { Content } = await render(champion);
+const { Content, headings } = await render(champion);
+const articleHeadings = headings.filter((heading) => heading.depth === 2);
+const dateLabel = champion.data.updatedDate
+  ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(champion.data.updatedDate)
+  : null;
+
+const difficultyLabel: Record<string, string> = {
+  facile: 'Facile',
+  moyen: 'Moyen',
+  difficile: 'Difficile',
+};
+const damageLabel: Record<string, string> = {
+  physique: 'Physique',
+  magique: 'Magique',
+  mixte: 'Mixte',
+};
 ---
 
-<Layout title={champion.data.name} description={`Fiche de ${champion.data.name} sur Botlane Academy.`}>
-  <a class="back-link" href={withBase('/champions')}>← Retour aux champions</a>
-  <article class="prose">
-    <p class="page-eyebrow">Fiche champion</p>
-    <h1>{champion.data.name}</h1>
-    {champion.data.title && <p>{champion.data.title}</p>}
-    <Content />
-  </article>
+<Layout title={champion.data.name} description={champion.data.description ?? `Découvre le plan de jeu, les forces et les synergies de ${champion.data.name}.`}>
+  <div class="champion-detail-page">
+    <nav class="article-breadcrumb" aria-label="Fil d'Ariane">
+      <a href={withBase('/')}>Accueil</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/champions')}>Champions</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{champion.data.name}</span>
+    </nav>
+
+    <header class="champion-profile" style={champion.data.splash ? `--champion-splash: url('${champion.data.splash}')` : undefined}>
+      <div class="champion-profile__backdrop" aria-hidden="true"></div>
+      <div class="champion-profile__content">
+        {champion.data.image && <img class="champion-profile__portrait" src={champion.data.image} alt={`Portrait de ${champion.data.name}`} />}
+        <div class="champion-profile__identity">
+          <p class="page-eyebrow"><span class="eyebrow-pip" aria-hidden="true"></span> BOTLANE CHAMPION PROFILE</p>
+          <h1>{champion.data.name}</h1>
+          {champion.data.title && <p class="champion-profile__title">{champion.data.title}</p>}
+          {champion.data.description && <p class="champion-profile__description">{champion.data.description}</p>}
+          <div class="champion-profile__tags">
+            {champion.data.archetypes.map((archetype) => <span class="profile-tag profile-tag--gold">{archetype.replace('-', ' ')}</span>)}
+            {champion.data.tags.map((tag) => <span class="profile-tag">{tag}</span>)}
+          </div>
+        </div>
+      </div>
+      <div class="champion-profile__stats">
+        {champion.data.difficulty && <div><span>Difficulté indicative</span><strong>{difficultyLabel[champion.data.difficulty]}</strong></div>}
+        {champion.data.damageType && <div><span>Type de dégâts</span><strong>{damageLabel[champion.data.damageType]}</strong></div>}
+        {dateLabel && <div><span>Fiche mise à jour</span><strong>{dateLabel}</strong></div>}
+      </div>
+    </header>
+
+    <div class="champion-detail-layout">
+      <article class="champion-article">
+        <div class="champion-article__content prose">
+          <Content />
+        </div>
+        <footer class="champion-article__footer">
+          <div>
+            <span class="page-eyebrow">POUR ALLER PLUS LOIN</span>
+            <strong> découvre les autres profils de la botlane.</strong>
+            <p>Compare les styles de jeu et trouve le champion qui correspond à tes préférences.</p>
+          </div>
+          <a href={withBase('/champions')}>Tous les champions <span aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      <aside class="champion-toc" aria-label="Sommaire de la fiche champion">
+        <div class="champion-toc__inner">
+          <p class="page-eyebrow">DANS CETTE FICHE</p>
+          {articleHeadings.length > 0 ? (
+            <ol>
+              {articleHeadings.map((heading, index) => (
+                <li>
+                  <a href={`#${heading.slug}`}><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          ) : <p class="champion-toc__empty">Le sommaire sera disponible avec les premières sections.</p>}
+          <a class="champion-toc__back" href={withBase('/champions')}>← Retour au catalogue</a>
+        </div>
+      </aside>
+    </div>
+  </div>
 </Layout>
 
 <style>
-  .back-link {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-decoration: none;
-  }
+  .champion-detail-page { display: flex; flex-direction: column; gap: 1.7rem; }
+  .article-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; color: var(--text-faint); font-size: 0.72rem; }
+  .article-breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color var(--transition-fast); }
+  .article-breadcrumb a:hover { color: var(--accent-primary); }
+  .article-breadcrumb [aria-current='page'] { color: var(--accent-primary); }
 
-  .back-link:hover {
-    color: var(--accent-primary);
-  }
+  .champion-profile { position: relative; overflow: hidden; min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: var(--bg-surface); isolation: isolate; }
+  .champion-profile__backdrop { position: absolute; z-index: -2; inset: 0; background-image: linear-gradient(90deg, rgb(8 12 19 / 96%) 0%, rgb(8 12 19 / 83%) 48%, rgb(8 12 19 / 36%) 100%), linear-gradient(0deg, rgb(8 12 19 / 85%), transparent 55%), var(--champion-splash); background-position: center, center, center 28%; background-size: cover; opacity: 0.9; }
+  .champion-profile__content { display: flex; align-items: flex-end; gap: 1.4rem; max-width: 790px; }
+  .champion-profile__portrait { flex: 0 0 auto; width: 106px; height: 106px; object-fit: cover; border: 1px solid rgb(229 184 75 / 55%); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / 35%); }
+  .champion-profile__identity { min-width: 0; }
+  .champion-profile__identity .page-eyebrow { display: flex; align-items: center; gap: 0.55rem; }
+  .eyebrow-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary); }
+  .champion-profile h1 { margin: 0; color: #fff; font: 700 clamp(2.4rem, 5vw, 4rem)/1 var(--font-display); letter-spacing: -0.035em; text-shadow: 0 3px 20px rgb(0 0 0 / 55%); }
+  .champion-profile__title { margin: 0.35rem 0 0; color: var(--accent-primary); font: 600 0.9rem var(--font-display); }
+  .champion-profile__description { max-width: 650px; margin: 0.75rem 0 0; color: rgb(237 240 245 / 82%); font-size: 0.82rem; line-height: 1.65; }
+  .champion-profile__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.85rem; }
+  .profile-tag { padding: 0.28rem 0.5rem; border: 1px solid rgb(237 240 245 / 16%); border-radius: 4px; background: rgb(8 12 19 / 50%); color: #d7deea; font: 500 0.58rem var(--font-mono); text-transform: uppercase; }
+  .profile-tag--gold { border-color: rgb(229 184 75 / 40%); color: var(--accent-primary); }
+  .champion-profile__stats { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid rgb(237 240 245 / 17%); }
+  .champion-profile__stats div { display: flex; flex-direction: column; gap: 0.2rem; }
+  .champion-profile__stats span { color: rgb(237 240 245 / 60%); font: 500 0.56rem var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .champion-profile__stats strong { color: #fff; font: 600 0.78rem var(--font-display); }
+
+  .champion-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 3rem; }
+  .champion-article { min-width: 0; }
+  .champion-article__content { max-width: none; margin-top: 0.4rem; }
+  .champion-article__content :global(h1) { display: none; }
+  .champion-article__content :global(h2) { scroll-margin-top: 2rem; }
+  .champion-article__content :global(h2:first-of-type) { margin-top: 0.5rem; }
+  .champion-article__content :global(h2::before) { display: inline-block; width: 5px; height: 1.1em; margin-right: 0.65rem; border-radius: 3px; background: var(--accent-primary); content: ''; vertical-align: -0.12em; }
+  .champion-article__content :global(h3) { color: var(--accent-secondary); }
+  .champion-article__content :global(a) { color: var(--accent-secondary); text-underline-offset: 3px; }
+  .champion-article__content :global(a:hover) { color: var(--accent-primary); }
+  .champion-article__content :global(li::marker) { color: var(--accent-primary); }
+  .champion-article__content :global(strong) { color: var(--text-primary); }
+
+  .champion-toc { position: sticky; top: 1.5rem; padding-top: 0.8rem; }
+  .champion-toc__inner { padding: 1.2rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(145deg, rgb(120 185 229 / 4%), transparent 65%), var(--bg-surface); }
+  .champion-toc__inner .page-eyebrow { margin-bottom: 0.9rem; }
+  .champion-toc ol { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .champion-toc li a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0.45rem; padding: 0.48rem 0.3rem; border-radius: 5px; color: var(--text-muted); font-size: 0.72rem; line-height: 1.45; text-decoration: none; transition: color var(--transition-fast), background var(--transition-fast); }
+  .champion-toc li a:hover { background: var(--accent-primary-soft); color: var(--accent-primary); }
+  .champion-toc li a span { color: var(--text-faint); font: 500 0.61rem var(--font-mono); }
+  .champion-toc__empty { color: var(--text-muted); font-size: 0.72rem; }
+  .champion-toc__back { display: block; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); color: var(--accent-primary); font-size: 0.7rem; font-weight: 700; text-decoration: none; }
+
+  .champion-article__footer { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding: 1.3rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: var(--bg-surface); }
+  .champion-article__footer .page-eyebrow { margin-bottom: 0.3rem; }
+  .champion-article__footer strong { font: 600 1.05rem var(--font-display); }
+  .champion-article__footer p { margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.75rem; }
+  .champion-article__footer > a { flex: 0 0 auto; padding: 0.65rem 0.85rem; border: 1px solid rgb(229 184 75 / 35%); border-radius: 5px; color: var(--accent-primary); font-size: 0.72rem; font-weight: 700; text-decoration: none; }
+  .champion-article__footer > a:hover { background: var(--accent-primary-soft); }
+
+  @media (max-width: 1050px) { .champion-detail-layout { grid-template-columns: minmax(0, 1fr) 220px; gap: 1.6rem; } }
+  @media (max-width: 800px) { .champion-detail-layout { grid-template-columns: 1fr; } .champion-toc { position: static; grid-row: 1; padding-top: 0; } .champion-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 0.6rem; } .champion-article { grid-row: 2; } }
+  @media (max-width: 600px) { .champion-profile { min-height: 340px; padding: 1.2rem; } .champion-profile__content { align-items: flex-start; flex-direction: column; gap: 0.8rem; } .champion-profile__portrait { width: 76px; height: 76px; } .champion-profile__stats { gap: 0.9rem 1.2rem; } .champion-toc ol { grid-template-columns: 1fr; } .champion-article__footer { align-items: flex-start; flex-direction: column; } }
 </style>

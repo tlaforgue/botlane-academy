@@ -1,31 +1,39 @@
-# Botlane Academy — Mise à jour Guides Botlane
+# Botlane Academy — Ajout du catalogue Champions
 
-Cette archive améliore la page de bibliothèque des guides et le modèle de lecture des guides Markdown.
+## Installation
 
-## Fichiers à remplacer
+1. Décompresser cette archive à la racine du dépôt `botlane-academy`.
+2. Autoriser le remplacement de `src/content.config.ts` et des deux pages dans `src/pages/champions/`.
+3. Vérifier que les six fichiers Markdown ont été ajoutés dans `src/content/champions/`.
+4. Lancer `npm run dev`.
 
-Copier le contenu de l'archive à la racine du projet `botlane-academy`, en conservant l'arborescence :
+## Pages à vérifier
 
-- `src/pages/guides/index.astro`
-- `src/pages/guides/[id].astro`
+- `http://localhost:4321/botlane-academy/champions`
+- `http://localhost:4321/botlane-academy/champions/smolder`
+- `http://localhost:4321/botlane-academy/champions/aphelios`
+- `http://localhost:4321/botlane-academy/champions/sivir`
+- `http://localhost:4321/botlane-academy/champions/jhin`
+- `http://localhost:4321/botlane-academy/champions/varus`
+- `http://localhost:4321/botlane-academy/champions/ashe`
 
-Aucune dépendance supplémentaire n'est nécessaire et aucun autre fichier n'est remplacé.
+## Fichiers inclus
 
-## Vérification locale
+- `src/content.config.ts` : ajoute les métadonnées de description, d'illustration et d'ordre aux fiches champions.
+- `src/pages/champions/index.astro` : catalogue illustré, recherche et filtres d'archétypes.
+- `src/pages/champions/[id].astro` : modèle de fiche avec illustration, métadonnées et sommaire flottant.
+- `src/content/champions/*.md` : premières fiches Smolder, Aphelios, Sivir, Jhin, Varus et Ashe.
 
-Depuis le dossier du projet :
+## Images
 
-```bash
-npm run dev
-```
+Les portraits et illustrations utilisent le CDN Data Dragon de Riot Games :
+- Portraits : version `16.24.1`.
+- Splash arts : illustration du skin de base (`_0`).
 
-Ouvrir ensuite :
+Les images sont chargées depuis le CDN et ne sont pas copiées dans le dépôt. Elles nécessitent donc une connexion internet pour s'afficher.
 
-- `http://localhost:4321/botlane-academy/guides`
-- `http://localhost:4321/botlane-academy/guides/archetypes-adc`
+## Classification
 
-Le chemin `/botlane-academy` correspond au `base` actuellement configuré dans `astro.config.mjs`.
+Les archétypes, niveaux de difficulté et types de dégâts sont des repères éditoriaux pour faciliter la navigation dans cette bibliothèque. Ils ne constituent pas une classification officielle Riot et restent modifiables dans le frontmatter des fichiers Markdown.
 
-## Contenu
-
-Les catégories sans guide sont volontairement affichées comme « En préparation ». Le guide existant sans métadonnée `category` est classé automatiquement dans « Fondamentaux ».
+Aucune dépendance npm supplémentaire n'est nécessaire.

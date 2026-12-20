@@ -3,29 +3,258 @@ import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { withBase } from '../../utils/urls';
 
-const champions = (await getCollection('champions'))
-  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'fr'));
+const champions = (await getCollection('champions')).sort((a, b) =>
+  a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'fr'),
+);
+
+const difficultyLabel: Record<string, string> = {
+  facile: 'Facile',
+  moyen: 'Moyen',
+  difficile: 'Difficile',
+};
+
+const damageLabel: Record<string, string> = {
+  physique: 'Physique',
+  magique: 'Magique',
+  mixte: 'Mixte',
+};
+
+const archetypeLabel: Record<string, string> = {
+  'hyper-carry': 'Hyper carry',
+  scaling: 'Scaling',
+  teamfight: 'Teamfight',
+  waveclear: 'Waveclear',
+  poke: 'Poke',
+  caster: 'Caster',
+  utilitaire: 'Utilitaire',
+  engage: 'Engage',
+};
 ---
 
-<Layout title="Champions" description="Fiches et guides des champions joués sur la botlane.">
-  <header>
-    <p class="page-eyebrow">Bibliothèque de champions</p>
-    <h1 class="page-title">Champions</h1>
-    <p class="page-description">Retrouve les identités, plans de jeu, forces, faiblesses et synergies de chaque champion.</p>
-  </header>
-
-  <section class="page-section">
-    {champions.length > 0 ? (
-      <div class="card-grid">
-        {champions.map((champion) => (
-          <a class="content-card" href={withBase(`/champions/${champion.id}`)}>
-            <h2>{champion.data.name}</h2>
-            {champion.data.title && <p>{champion.data.title}</p>}
-          </a>
-        ))}
+<Layout
+  title="Champions"
+  description="Découvre les champions de la botlane, leurs archétypes, leurs forces et leurs plans de jeu."
+>
+  <div class="champions-page">
+    <header class="champions-heading">
+      <div class="champions-heading__copy">
+        <p class="page-eyebrow"><span class="eyebrow-pip" aria-hidden="true"></span> CHAMPION DATABASE <span class="eyebrow-divider">/</span> BOTLANE</p>
+        <h1 class="page-title">Les champions <span>de la botlane</span></h1>
+        <p class="page-description">
+          Des profils très différents, des plans de jeu uniques. Explore leurs identités, leurs forces et les conditions dans lesquelles ils brillent.
+        </p>
       </div>
-    ) : (
-      <p class="empty-state">Les premières fiches champions seront ajoutées ici.</p>
-    )}
-  </section>
+      <div class="champions-stat" aria-label={`${champions.length} fiches disponibles`}>
+        <span class="champions-stat__label">FICHES DISPONIBLES</span>
+        <strong>{String(champions.length).padStart(2, '0')}</strong>
+        <span class="champions-stat__footer">Première sélection</span>
+      </div>
+    </header>
+
+    <section class="champions-intro" aria-label="Présentation de la collection">
+      <div class="champions-intro__mark" aria-hidden="true">BA<span> / 01</span></div>
+      <div>
+        <p class="page-eyebrow">UNE BOTLANE, PLUSIEURS IDENTITÉS</p>
+        <h2>Choisis ton style de jeu.</h2>
+        <p>Hyper carry, poke, caster ou utilitaire : commence par comprendre ce que ton champion cherche à accomplir dans la partie.</p>
+      </div>
+    </section>
+
+    <section class="champions-catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <div>
+          <p class="page-eyebrow">ROSTER BOTLANE</p>
+          <h2 id="catalogue-title">Explorer les champions</h2>
+        </div>
+        <span class="section-heading__note" id="champion-result-count" aria-live="polite">{champions.length} champions</span>
+      </div>
+
+      <div class="champion-controls">
+        <label class="champion-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="champion-search" type="search" placeholder="Rechercher un champion..." autocomplete="off" />
+        </label>
+        <div class="champion-filters" role="group" aria-label="Filtrer par archétype">
+          <button class="champion-filter is-active" type="button" data-filter="all" aria-pressed="true">Tous</button>
+          <button class="champion-filter" type="button" data-filter="hyper-carry" aria-pressed="false">Hyper carries</button>
+          <button class="champion-filter" type="button" data-filter="poke" aria-pressed="false">Poke / Casters</button>
+        </div>
+      </div>
+
+      {champions.length > 0 ? (
+        <div class="champion-grid" id="champion-grid">
+          {champions.map((champion) => {
+            const archetypes = champion.data.archetypes;
+            const firstArchetype = archetypes[0];
+            return (
+              <a
+                class="champion-card"
+                href={withBase(`/champions/${champion.id}`)}
+                data-champion-card
+                data-name={champion.data.name.toLocaleLowerCase('fr')}
+                data-archetypes={archetypes.join(' ')}
+              >
+                <div class="champion-card__portrait">
+                  {champion.data.image && <img src={champion.data.splash ?? champion.data.image} alt={`Illustration de ${champion.data.name}`} loading="lazy" decoding="async" />}
+                  <span class="champion-card__portrait-shade"></span>
+                  <span class="champion-card__portrait-index">{String(champion.data.order || 0).padStart(2, '0')}</span>
+                  <span class="champion-card__open" aria-hidden="true">↗</span>
+                </div>
+                <div class="champion-card__body">
+                  <div class="champion-card__topline">
+                    <span class="champion-card__archetype">{firstArchetype ? (archetypeLabel[firstArchetype] ?? firstArchetype) : 'Botlane'}</span>
+                    {champion.data.difficulty && <span class="champion-card__difficulty">{difficultyLabel[champion.data.difficulty]}</span>}
+                  </div>
+                  <h3>{champion.data.name}</h3>
+                  {champion.data.title && <p class="champion-card__title">{champion.data.title}</p>}
+                  <p class="champion-card__description">{champion.data.description ?? 'Découvre son identité et son plan de jeu.'}</p>
+                  <div class="champion-card__footer">
+                    <span>{champion.data.damageType ? `Dégâts ${damageLabel[champion.data.damageType].toLowerCase()}` : 'Fiche champion'}</span>
+                    <strong>Voir la fiche <span aria-hidden="true">→</span></strong>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+        <p class="champion-no-results" id="champion-no-results" hidden>Aucun champion ne correspond à ta recherche.</p>
+      ) : (
+        <div class="champions-empty">
+          <span aria-hidden="true">✦</span>
+          <h3>Le roster se prépare.</h3>
+          <p>Les premières fiches champions seront bientôt disponibles.</p>
+        </div>
+      )}
+    </section>
+
+    <section class="champions-note">
+      <span class="champions-note__icon" aria-hidden="true">✳</span>
+      <div>
+        <p class="page-eyebrow">À PROPOS DES FICHES</p>
+        <p>Les archétypes et niveaux de difficulté sont des repères pédagogiques, pas des catégories officielles du jeu. Ils pourront évoluer avec les guides et ton retour d'expérience.</p>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-champion-card]'));
+  const search = document.querySelector<HTMLInputElement>('#champion-search');
+  const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const resultCount = document.querySelector<HTMLElement>('#champion-result-count');
+  const noResults = document.querySelector<HTMLElement>('#champion-no-results');
+
+  let activeFilter = 'all';
+
+  const applyFilters = () => {
+    const query = search?.value.trim().toLocaleLowerCase('fr') ?? '';
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const name = card.dataset.name ?? '';
+      const archetypes = (card.dataset.archetypes ?? '').split(' ');
+      const searchableText = card.textContent?.toLocaleLowerCase('fr') ?? '';
+      const matchesSearch = !query || name.includes(query) || searchableText.includes(query);
+      const matchesFilter = activeFilter === 'all'
+        || (activeFilter === 'poke' ? archetypes.some((value) => ['poke', 'caster'].includes(value)) : archetypes.includes(activeFilter));
+      const isVisible = matchesSearch && matchesFilter;
+
+      card.hidden = !isVisible;
+      if (isVisible) visibleCount += 1;
+    });
+
+    if (resultCount) {
+      resultCount.textContent = `${visibleCount} champion${visibleCount > 1 ? 's' : ''}`;
+    }
+    if (noResults) noResults.hidden = visibleCount > 0;
+  };
+
+  search?.addEventListener('input', applyFilters);
+  filters.forEach((button) => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter ?? 'all';
+      filters.forEach((item) => {
+        const isActive = item === button;
+        item.classList.toggle('is-active', isActive);
+        item.setAttribute('aria-pressed', String(isActive));
+      });
+      applyFilters();
+    });
+  });
+</script>
+
+<style>
+  .champions-page { display: flex; flex-direction: column; gap: 3.5rem; }
+  .champions-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; padding: 0.6rem 0 2rem; border-bottom: 1px solid var(--border-subtle); }
+  .champions-heading .page-eyebrow { display: flex; align-items: center; gap: 0.55rem; }
+  .eyebrow-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary); }
+  .eyebrow-divider { color: var(--text-faint); }
+  .champions-heading .page-title span { color: var(--accent-primary); }
+  .champions-heading .page-description { max-width: 660px; margin-top: 1.15rem; }
+  .champions-stat { min-width: 150px; display: flex; flex-direction: column; align-items: flex-end; padding: 1rem 1.2rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(145deg, var(--accent-primary-soft), transparent 70%), var(--bg-surface); }
+  .champions-stat__label { color: var(--text-faint); font: 500 0.58rem var(--font-mono); letter-spacing: 0.12em; }
+  .champions-stat strong { margin-top: 0.15rem; color: var(--accent-primary); font: 700 2.25rem/1.1 var(--font-display); }
+  .champions-stat__footer { color: var(--text-muted); font-size: 0.65rem; }
+
+  .champions-intro { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 1.5rem; padding: 1.5rem 1.7rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(105deg, rgb(229 184 75 / 7%), transparent 48%), var(--bg-surface); }
+  .champions-intro__mark { display: grid; place-items: center; width: 78px; height: 78px; border: 1px solid rgb(229 184 75 / 35%); border-radius: 14px; color: var(--accent-primary); font: 700 1.55rem var(--font-display); }
+  .champions-intro__mark span { margin-top: -1.2rem; color: var(--text-faint); font: 500 0.55rem var(--font-mono); }
+  .champions-intro h2 { margin: 0; font: 600 1.45rem var(--font-display); }
+  .champions-intro p:last-child { max-width: 720px; margin: 0.35rem 0 0; color: var(--text-muted); font-size: 0.83rem; }
+
+  .champions-catalogue { display: flex; flex-direction: column; gap: 1.4rem; }
+  .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .section-heading .page-eyebrow { margin-bottom: 0.35rem; }
+  .section-heading h2 { margin: 0; font: 600 1.55rem var(--font-display); }
+  .section-heading__note { color: var(--text-faint); font: 500 0.64rem var(--font-mono); }
+  .champion-controls { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .champion-search { min-width: min(100%, 290px); display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: 7px; background: var(--bg-surface); color: var(--text-muted); }
+  .champion-search svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .champion-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 0.78rem; }
+  .champion-search input::placeholder { color: var(--text-faint); }
+  .champion-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .champion-filter { padding: 0.62rem 0.85rem; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-surface); color: var(--text-muted); font-size: 0.7rem; cursor: pointer; transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast); }
+  .champion-filter:hover, .champion-filter.is-active { border-color: rgb(229 184 75 / 48%); background: var(--accent-primary-soft); color: var(--accent-primary); }
+
+  .champion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+  .champion-card { overflow: hidden; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: var(--bg-surface); color: var(--text-primary); text-decoration: none; box-shadow: var(--shadow-card); transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast); }
+  .champion-card:hover { transform: translateY(-4px); border-color: rgb(229 184 75 / 55%); box-shadow: 0 18px 38px rgb(0 0 0 / 28%); }
+  .champion-card[hidden] { display: none; }
+  .champion-card__portrait { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #1d2737, #0b0f17); }
+  .champion-card__portrait img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 28%; transition: transform 350ms ease; }
+  .champion-card:hover .champion-card__portrait img { transform: scale(1.055); }
+  .champion-card__portrait-shade { position: absolute; inset: 30% 0 0; background: linear-gradient(0deg, rgb(11 15 23 / 75%), transparent); }
+  .champion-card__portrait-index { position: absolute; top: 0.7rem; left: 0.75rem; color: rgb(237 240 245 / 65%); font: 500 0.63rem var(--font-mono); text-shadow: 0 1px 5px #000; }
+  .champion-card__open { position: absolute; right: 0.75rem; bottom: 0.55rem; color: var(--accent-primary); font-size: 1.1rem; opacity: 0; transform: translate(-3px, 3px); transition: opacity var(--transition-fast), transform var(--transition-fast); }
+  .champion-card:hover .champion-card__open { opacity: 1; transform: translate(0, 0); }
+  .champion-card__body { flex: 1; display: flex; flex-direction: column; padding: 1rem 1rem 0.9rem; }
+  .champion-card__topline { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .champion-card__archetype { color: var(--accent-primary); font: 500 0.59rem var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .champion-card__difficulty { color: var(--text-faint); font-size: 0.63rem; }
+  .champion-card h3 { margin: 0.5rem 0 0; font: 700 1.45rem/1.1 var(--font-display); }
+  .champion-card__title { margin: 0.22rem 0 0; color: var(--accent-secondary); font-size: 0.7rem; }
+  .champion-card__description { min-height: 3.5em; margin: 0.75rem 0 1rem; color: var(--text-muted); font-size: 0.75rem; line-height: 1.55; }
+  .champion-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); color: var(--text-faint); font: 500 0.58rem var(--font-mono); }
+  .champion-card__footer strong { color: var(--accent-primary); font: 600 0.65rem var(--font-body); white-space: nowrap; }
+  .champion-no-results, .champions-empty { padding: 2rem; border: 1px dashed var(--border-strong); border-radius: var(--radius-large); color: var(--text-muted); text-align: center; }
+  .champions-empty > span { color: var(--accent-primary); font-size: 1.5rem; }
+  .champions-empty h3 { margin: 0.5rem 0; color: var(--text-primary); font: 600 1.2rem var(--font-display); }
+  .champions-empty p { margin: 0; font-size: 0.8rem; }
+  .champions-note { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.3rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(100deg, var(--accent-secondary-soft), transparent 70%), var(--bg-surface); }
+  .champions-note__icon { color: var(--accent-secondary); font-size: 1.2rem; }
+  .champions-note .page-eyebrow { margin-bottom: 0.25rem; }
+  .champions-note p:last-child { margin: 0; color: var(--text-muted); font-size: 0.76rem; line-height: 1.6; }
+
+  @media (max-width: 950px) { .champion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 650px) {
+    .champions-heading { align-items: flex-start; flex-direction: column; }
+    .champions-stat { align-items: flex-start; min-width: 0; }
+    .champions-intro { grid-template-columns: 1fr; gap: 0.8rem; }
+    .champions-intro__mark { width: 58px; height: 58px; font-size: 1.2rem; }
+    .champion-controls { align-items: stretch; flex-direction: column; }
+    .champion-search { min-width: 0; }
+    .champion-filters { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .champion-filter { padding-inline: 0.45rem; }
+  }
+  @media (max-width: 480px) { .champion-grid { grid-template-columns: 1fr; } .champion-card { display: grid; grid-template-columns: 112px 1fr; min-height: 180px; } .champion-card__portrait { aspect-ratio: auto; min-height: 100%; } .champion-card__body { padding: 0.8rem; } .champion-card h3 { font-size: 1.2rem; } .champion-card__description { min-height: 0; margin-block: 0.5rem; } .champion-card__footer { align-items: flex-start; flex-direction: column; } }
+</style>
