@@ -49,14 +49,32 @@ const guides = (await getCollection('botlane-guides'))
 <style>
   .hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     padding: clamp(2rem, 6vw, 4.5rem);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-large);
     background:
-      radial-gradient(ellipse at 85% 20%, rgb(105 169 217 / 12%), transparent 36%),
-      radial-gradient(ellipse at 12% 100%, rgb(229 184 75 / 10%), transparent 40%),
+      linear-gradient(115deg, rgb(20 27 40 / 98%) 0%, rgb(20 27 40 / 91%) 58%, rgb(20 27 40 / 75%) 100%),
       var(--bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero::after {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: clamp(-5rem, 5vw, 3rem);
+    width: clamp(230px, 32vw, 390px);
+    aspect-ratio: 1;
+    border: 1px solid rgb(229 184 75 / 17%);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 0 22%, rgb(120 185 229 / 7%) 22.2% 22.8%, transparent 23% 45%, rgb(229 184 75 / 10%) 45.2% 45.7%, transparent 46%),
+      repeating-radial-gradient(circle, transparent 0 58px, rgb(120 185 229 / 6%) 59px 60px);
+    content: '';
+    transform: translateY(-50%);
+    pointer-events: none;
   }
 
   .hero .page-title span {
@@ -68,6 +86,11 @@ const guides = (await getCollection('botlane-guides'))
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+
+  .hero .page-description {
+    position: relative;
+    z-index: 1;
   }
 
   .button {

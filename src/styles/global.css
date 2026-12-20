@@ -6,15 +6,22 @@ html {
   min-width: 320px;
   background: var(--bg-main);
   scroll-behavior: smooth;
+  scrollbar-color: var(--border-strong) var(--bg-main);
 }
 
 body {
+  position: relative;
   min-height: 100vh;
   margin: 0;
   color: var(--text-primary);
-  background: var(--bg-main);
+  background:
+    radial-gradient(ellipse at 82% 0%, rgb(120 185 229 / 5%), transparent 34rem),
+    radial-gradient(ellipse at 8% 38%, rgb(229 184 75 / 3%), transparent 30rem),
+    var(--bg-main);
   font-family: var(--font-body);
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -22,6 +29,11 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 a {
@@ -37,6 +49,11 @@ select:focus-visible {
   outline-offset: 3px;
 }
 
+::selection {
+  color: #14110a;
+  background: var(--accent-primary);
+}
+
 .page-container {
   width: min(var(--content-width), calc(100% - 2rem));
   min-height: 60vh;
@@ -47,7 +64,7 @@ select:focus-visible {
 .page-eyebrow {
   margin: 0 0 0.6rem;
   color: var(--accent-primary);
-  font: 600 0.72rem var(--font-mono);
+  font: 500 0.7rem var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -55,6 +72,7 @@ select:focus-visible {
 .page-title {
   margin: 0;
   font: 700 clamp(2rem, 5vw, 3.4rem) / 1.1 var(--font-display);
+  letter-spacing: -0.025em;
 }
 
 .page-description {
@@ -64,10 +82,11 @@ select:focus-visible {
 }
 
 .page-section {
-  margin-top: 3rem;
+  margin-top: 3.25rem;
 }
 
 .page-section h2 {
+  color: var(--text-primary);
   font: 600 1.5rem var(--font-display);
 }
 
@@ -80,10 +99,11 @@ select:focus-visible {
 
 .content-card {
   display: block;
-  padding: 1.25rem;
+  padding: 1.3rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
-  background: var(--bg-surface);
+  background: linear-gradient(145deg, rgb(255 255 255 / 2%), transparent 70%), var(--bg-surface);
+  box-shadow: var(--shadow-card);
   color: var(--text-primary);
   text-decoration: none;
   transition: border-color var(--transition-fast), transform var(--transition-fast), background var(--transition-fast);
@@ -91,7 +111,7 @@ select:focus-visible {
 
 .content-card:hover {
   transform: translateY(-2px);
-  border-color: var(--accent-primary);
+  border-color: rgb(229 184 75 / 55%);
   background: var(--bg-surface-hover);
 }
 
@@ -109,13 +129,14 @@ select:focus-visible {
 
 .empty-state {
   padding: 1.5rem;
-  border: 1px dashed var(--border-subtle);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
+  background: rgb(255 255 255 / 1.5%);
   color: var(--text-muted);
 }
 
 .prose {
-  max-width: 780px;
+  max-width: 800px;
   margin-top: 2.5rem;
   color: var(--text-primary);
 }
@@ -134,7 +155,7 @@ select:focus-visible {
 }
 
 .prose h2 {
-  padding-bottom: 0.45rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border-subtle);
   font-size: 1.7rem;
 }
@@ -145,7 +166,7 @@ select:focus-visible {
 
 .prose p,
 .prose li {
-  color: #c9cfda;
+  color: #c5cedb;
 }
 
 .prose strong {
@@ -158,14 +179,16 @@ select:focus-visible {
 
 .prose blockquote {
   margin-inline: 0;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   border-left: 3px solid var(--accent-primary);
+  border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--bg-surface);
   color: var(--text-muted);
 }
 
 .prose code {
   padding: 0.1em 0.35em;
+  border: 1px solid var(--border-subtle);
   border-radius: 4px;
   background: var(--bg-surface);
   font-family: var(--font-mono);
