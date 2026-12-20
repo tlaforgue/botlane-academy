@@ -1,29 +1,27 @@
-# Botlane Academy — mise à jour Phase 2
+# Botlane Academy — icônes de rôles officielles
 
 ## Installation
 
 1. Décompresser cette archive à la racine du dépôt local `botlane-academy`.
-2. Accepter le remplacement des fichiers existants.
-3. Vérifier que `src/components/RoleIcon.astro` a bien été ajouté.
-4. Ne pas supprimer `package-lock.json`, `.github/`, `astro.config.mjs`, ni les autres fichiers du projet.
-5. Depuis un terminal ouvert à la racine du projet, lancer :
+2. Accepter le remplacement des fichiers existants dans `src/components/`.
+3. Lancer `npm run dev` et vérifier la barre League Academy sur ordinateur et mobile.
+4. Si le rendu convient, committer puis pousser la modification sur `main`.
 
-```bash
-npm run dev
-```
+Cette mise à jour ne modifie aucune dépendance npm et aucune configuration de déploiement.
 
-Puis vérifier le rendu sur la page d'accueil ainsi que la navigation sur mobile et desktop.
+## Correspondance des icônes
 
-## Fichiers remplacés
+- Top → `icon-position-top.png`
+- Jungle → `icon-position-jungle.png`
+- Mid → `icon-position-middle.png`
+- Botlane / Bottom → `icon-position-bottom.png`
+- Support / Utility → `icon-position-utility.png`
 
-- `src/components/RoleNavigation.astro`
-- `src/components/Navbar.astro`
-- `src/styles/tokens.css`
-- `src/styles/global.css`
-- `src/pages/index.astro`
+Les images sont chargées depuis les ressources du client League of Legends mises à disposition par CommunityDragon. Elles restent hébergées à l'extérieur du dépôt pour cette version du patch.
 
-## Nouveau fichier
+## Attribution
 
-- `src/components/RoleIcon.astro`
+Les icônes et éléments graphiques de League of Legends appartiennent à Riot Games. Les fichiers sont distribués par CommunityDragon, un projet communautaire indépendant. Riot Games ne sponsorise pas et n'endosse pas CommunityDragon.
 
-Cette mise à jour ne rajoute aucune dépendance npm et ne modifie pas la configuration Astro ou le workflow GitHub Pages.
+Source du répertoire d'icônes :
+https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/

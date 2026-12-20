@@ -136,8 +136,19 @@ const roles: Role[] = [
     opacity: 0.55;
   }
 
-  .role-nav__item :global(svg) {
-    flex: 0 0 auto;
+  .role-nav__item :global(.role-icon) {
+    opacity: 0.78;
+    transition: opacity var(--transition-fast), filter var(--transition-fast);
+  }
+
+  a.role-nav__item:hover :global(.role-icon),
+  .role-nav__item.is-current :global(.role-icon) {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px rgb(229 184 75 / 22%));
+  }
+
+  .role-nav__item.is-disabled :global(.role-icon) {
+    opacity: 0.4;
   }
 
   @media (max-width: 700px) {
