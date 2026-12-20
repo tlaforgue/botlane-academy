@@ -12,25 +12,142 @@ export async function getStaticPaths() {
 }
 
 const { guide } = Astro.props;
-const { Content } = await render(guide);
+const { Content, headings } = await render(guide);
+const wordCount = guide.body.trim().split(/\s+/).length;
+const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
+const updatedLabel = guide.data.updatedDate
+  ? new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(guide.data.updatedDate)
+  : null;
+const articleHeadings = headings.filter((heading) => heading.depth === 2);
+const category = guide.data.category ?? 'Fondamentaux';
 ---
 
 <Layout title={guide.data.title} description={guide.data.description}>
-  <a class="back-link" href={withBase('/guides')}>← Retour aux guides</a>
-  <article class="prose">
-    <p class="page-eyebrow">Guide Botlane</p>
-    <Content />
-  </article>
+  <div class="guide-detail-page">
+    <nav class="article-breadcrumb" aria-label="Fil d'Ariane">
+      <a href={withBase('/')}>Accueil</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/guides')}>Guides Botlane</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{category}</span>
+    </nav>
+
+    <div class="guide-detail-layout">
+      <article class="guide-article">
+        <header class="guide-article__header">
+          <p class="page-eyebrow"><span class="eyebrow-pip" aria-hidden="true"></span> GUIDE BOTLANE <span class="eyebrow-divider">/</span> {category.toUpperCase()}</p>
+          <h1>{guide.data.title}</h1>
+          <p class="guide-article__description">{guide.data.description}</p>
+          <div class="guide-article__meta">
+            <span class="guide-article__meta-item">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 5.8v4.5l3 1.8"/></svg>
+              {readingMinutes} min de lecture
+            </span>
+            {updatedLabel && (
+              <span class="guide-article__meta-item">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="1.5"/><path d="M6.5 3v3M13.5 3v3M3 8h14"/></svg>
+                Mis à jour le {updatedLabel}
+              </span>
+            )}
+          </div>
+        </header>
+
+        <div class="guide-article__content prose">
+          <Content />
+        </div>
+
+        <footer class="guide-article__footer">
+          <div>
+            <span class="page-eyebrow">POUR ALLER PLUS LOIN</span>
+            <strong>Continue à explorer la botlane.</strong>
+            <p>Retrouve les autres ressources de la bibliothèque.</p>
+          </div>
+          <a href={withBase('/guides')}>Tous les guides <span aria-hidden="true">→</span></a>
+        </footer>
+      </article>
+
+      {articleHeadings.length > 0 && (
+        <aside class="guide-toc" aria-label="Sommaire du guide">
+          <div class="guide-toc__inner">
+            <p class="page-eyebrow">DANS CE GUIDE</p>
+            <ol>
+              {articleHeadings.map((heading, index) => (
+                <li>
+                  <a href={`#${heading.slug}`}>
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a class="guide-toc__back" href={withBase('/guides')}>← Retour à la bibliothèque</a>
+          </div>
+        </aside>
+      )}
+    </div>
+  </div>
 </Layout>
 
 <style>
-  .back-link {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    text-decoration: none;
-  }
+  .guide-detail-page { display: flex; flex-direction: column; gap: 1.8rem; }
+  .article-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; color: var(--text-faint); font-size: 0.72rem; }
+  .article-breadcrumb a { color: var(--text-muted); text-decoration: none; transition: color var(--transition-fast); }
+  .article-breadcrumb a:hover { color: var(--accent-primary); }
+  .article-breadcrumb [aria-current="page"] { color: var(--accent-primary); }
 
-  .back-link:hover {
-    color: var(--accent-primary);
+  .guide-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 3rem; }
+  .guide-article { min-width: 0; }
+  .guide-article__header { padding: 1.5rem 0 1.8rem; border-bottom: 1px solid var(--border-subtle); }
+  .guide-article__header .page-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+  .eyebrow-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary); }
+  .eyebrow-divider { color: var(--text-faint); }
+  .guide-article__header h1 { max-width: 850px; margin: 1rem 0 0; color: var(--text-primary); font: 700 clamp(2rem, 4.3vw, 3.1rem)/1.12 var(--font-display); letter-spacing: -0.025em; }
+  .guide-article__description { max-width: 760px; margin: 1rem 0 0; color: var(--text-muted); font-size: 0.95rem; line-height: 1.7; }
+  .guide-article__meta { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.35rem; }
+  .guide-article__meta-item { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--text-faint); font: 500 0.64rem var(--font-mono); }
+  .guide-article__meta-item svg { width: 16px; height: 16px; fill: none; stroke: var(--accent-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .guide-article__content { max-width: none; margin-top: 2rem; }
+  .guide-article__content :global(h1) { display: none; }
+  .guide-article__content :global(h2) { scroll-margin-top: 2rem; }
+  .guide-article__content :global(h2:first-of-type) { margin-top: 0.5rem; }
+  .guide-article__content :global(h2::before) { display: inline-block; width: 5px; height: 1.1em; margin-right: 0.65rem; border-radius: 3px; background: var(--accent-primary); content: ''; vertical-align: -0.12em; }
+  .guide-article__content :global(h3) { color: var(--accent-secondary); }
+  .guide-article__content :global(a) { color: var(--accent-secondary); text-decoration-color: rgb(120 185 229 / 45%); text-underline-offset: 3px; }
+  .guide-article__content :global(a:hover) { color: var(--accent-primary); }
+  .guide-article__content :global(ul), .guide-article__content :global(ol) { padding-left: 1.4rem; }
+  .guide-article__content :global(li::marker) { color: var(--accent-primary); }
+  .guide-article__content :global(hr) { margin: 2rem 0; border: 0; border-top: 1px solid var(--border-subtle); }
+  .guide-article__content :global(strong) { color: var(--text-primary); }
+
+  .guide-toc { position: sticky; top: 1.5rem; padding-top: 1.5rem; }
+  .guide-toc__inner { padding: 1.2rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(145deg, rgb(120 185 229 / 4%), transparent 65%), var(--bg-surface); }
+  .guide-toc__inner .page-eyebrow { margin-bottom: 0.9rem; }
+  .guide-toc ol { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .guide-toc li a { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0.45rem; padding: 0.48rem 0.3rem; border-radius: 5px; color: var(--text-muted); font-size: 0.72rem; line-height: 1.45; text-decoration: none; transition: color var(--transition-fast), background var(--transition-fast); }
+  .guide-toc li a:hover { background: var(--accent-primary-soft); color: var(--accent-primary); }
+  .guide-toc li a span { color: var(--text-faint); font: 500 0.61rem var(--font-mono); }
+  .guide-toc__back { display: block; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); color: var(--accent-primary); font-size: 0.7rem; font-weight: 700; text-decoration: none; }
+
+  .guide-article__footer { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-top: 3rem; padding: 1.3rem 1.4rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: var(--bg-surface); }
+  .guide-article__footer .page-eyebrow { margin-bottom: 0.3rem; }
+  .guide-article__footer strong { font: 600 1.05rem var(--font-display); }
+  .guide-article__footer p { margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.75rem; }
+  .guide-article__footer > a { flex: 0 0 auto; padding: 0.65rem 0.85rem; border: 1px solid rgb(229 184 75 / 35%); border-radius: 5px; color: var(--accent-primary); font-size: 0.72rem; font-weight: 700; text-decoration: none; }
+  .guide-article__footer > a:hover { background: var(--accent-primary-soft); }
+
+  @media (max-width: 1050px) {
+    .guide-detail-layout { grid-template-columns: minmax(0, 1fr) 220px; gap: 1.6rem; }
+  }
+  @media (max-width: 800px) {
+    .guide-detail-layout { grid-template-columns: 1fr; }
+    .guide-toc { position: static; grid-row: 1; padding-top: 0; }
+    .guide-toc__inner { padding: 1rem; }
+    .guide-toc ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 0.6rem; }
+    .guide-article { grid-row: 2; }
+  }
+  @media (max-width: 560px) {
+    .guide-article__footer { align-items: flex-start; flex-direction: column; }
+    .guide-toc ol { grid-template-columns: 1fr; }
   }
 </style>

@@ -1,18 +1,31 @@
-# Botlane Academy — Page d'accueil
+# Botlane Academy — Mise à jour Guides Botlane
 
-## Installation
+Cette archive améliore la page de bibliothèque des guides et le modèle de lecture des guides Markdown.
 
-1. Décompresser cette archive à la racine du dépôt local `botlane-academy`.
-2. Accepter le remplacement de `src/pages/index.astro`.
-3. Lancer `npm run dev` et vérifier la page d'accueil sur ordinateur et mobile.
-4. Si le résultat convient, enregistrer puis pousser la modification sur `main`.
+## Fichiers à remplacer
 
-Cette mise à jour ne modifie aucune dépendance, aucun contenu Markdown, ni les composants de navigation déjà validés.
+Copier le contenu de l'archive à la racine du projet `botlane-academy`, en conservant l'arborescence :
+
+- `src/pages/guides/index.astro`
+- `src/pages/guides/[id].astro`
+
+Aucune dépendance supplémentaire n'est nécessaire et aucun autre fichier n'est remplacé.
+
+## Vérification locale
+
+Depuis le dossier du projet :
+
+```bash
+npm run dev
+```
+
+Ouvrir ensuite :
+
+- `http://localhost:4321/botlane-academy/guides`
+- `http://localhost:4321/botlane-academy/guides/archetypes-adc`
+
+Le chemin `/botlane-academy` correspond au `base` actuellement configuré dans `astro.config.mjs`.
 
 ## Contenu
 
-- Hero de présentation avec accès direct aux guides et aux champions.
-- Raccourcis vers les quatre rubriques principales.
-- Mise en avant automatique du premier guide selon son champ `order`.
-- Présentation des trois grands axes pédagogiques du site.
-- Mise en page responsive, sans JavaScript ajouté.
+Les catégories sans guide sont volontairement affichées comme « En préparation ». Le guide existant sans métadonnée `category` est classé automatiquement dans « Fondamentaux ».
