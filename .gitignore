@@ -1,0 +1,22 @@
+# Build output
+dist/
+
+# Astro generated files
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment files
+.env
+.env.production
+
+# Operating systems / IDEs
+.DS_Store
+.idea/

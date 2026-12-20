@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../utils/urls';
+
+const champions = (await getCollection('champions'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'fr'));
+---
+
+<Layout title="Champions" description="Fiches et guides des champions joués sur la botlane.">
+  <header>
+    <p class="page-eyebrow">Bibliothèque de champions</p>
+    <h1 class="page-title">Champions</h1>
+    <p class="page-description">Retrouve les identités, plans de jeu, forces, faiblesses et synergies de chaque champion.</p>
+  </header>
+
+  <section class="page-section">
+    {champions.length > 0 ? (
+      <div class="card-grid">
+        {champions.map((champion) => (
+          <a class="content-card" href={withBase(`/champions/${champion.id}`)}>
+            <h2>{champion.data.name}</h2>
+            {champion.data.title && <p>{champion.data.title}</p>}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">Les premières fiches champions seront ajoutées ici.</p>
+    )}
+  </section>
+</Layout>

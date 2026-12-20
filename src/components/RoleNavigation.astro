@@ -1,0 +1,118 @@
+---
+type Role = {
+  id: string;
+  label: string;
+  status: 'soon' | 'active' | 'current';
+  href?: string;
+};
+
+const roles: Role[] = [
+  { id: 'top', label: 'Top', status: 'soon' },
+  {
+    id: 'jungle',
+    label: 'Jungle',
+    status: 'active',
+    href: 'https://tlaforgue.github.io/website-league-of-legends/',
+  },
+  { id: 'mid', label: 'Mid', status: 'soon' },
+  { id: 'botlane', label: 'Botlane', status: 'current' },
+  { id: 'support', label: 'Support', status: 'soon' },
+];
+---
+
+<nav class="role-nav" aria-label="Navigation entre les sites League Academy">
+  <div class="role-nav__inner">
+    <span class="role-nav__caption">LEAGUE ACADEMY</span>
+    <div class="role-nav__roles">
+      {roles.map((role) =>
+        role.status === 'current' ? (
+          <span class="role-nav__item is-current" aria-current="page" title="Site actuel">
+            {role.label}
+          </span>
+        ) : role.href ? (
+          <a class="role-nav__item" href={role.href} title={`Ouvrir ${role.label} Academy`}>
+            {role.label}
+          </a>
+        ) : (
+          <span class="role-nav__item is-disabled" aria-disabled="true" title="Site à venir">
+            {role.label}
+          </span>
+        )
+      )}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .role-nav {
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-topbar);
+  }
+
+  .role-nav__inner {
+    width: min(1120px, calc(100% - 2rem));
+    min-height: 42px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .role-nav__caption {
+    color: var(--text-muted);
+    font: 600 0.68rem var(--font-mono);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+  }
+
+  .role-nav__roles {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .role-nav__item {
+    padding: 0.45rem 0.6rem;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-decoration: none;
+    transition: color var(--transition-fast), background var(--transition-fast);
+  }
+
+  a.role-nav__item:hover {
+    color: var(--text-primary);
+    background: var(--bg-surface-hover);
+  }
+
+  .role-nav__item.is-current {
+    color: var(--accent-primary);
+    background: var(--accent-primary-soft);
+    font-weight: 700;
+  }
+
+  .role-nav__item.is-disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 620px) {
+    .role-nav__inner {
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25rem;
+      padding-block: 0.55rem;
+    }
+
+    .role-nav__roles {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .role-nav__item {
+      padding-inline: 0.35rem;
+    }
+  }
+</style>

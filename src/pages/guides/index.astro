@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../../utils/urls';
+
+const guides = (await getCollection('botlane-guides'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout title="Guides Botlane" description="Guides et fondamentaux pour progresser sur la botlane.">
+  <header>
+    <p class="page-eyebrow">Bibliothèque de connaissances</p>
+    <h1 class="page-title">Guides Botlane</h1>
+    <p class="page-description">Phase de lane, synergies, macro, teamfights et progression.</p>
+  </header>
+
+  <section class="page-section">
+    {guides.length > 0 ? (
+      <div class="card-grid">
+        {guides.map((guide) => (
+          <a class="content-card" href={withBase(`/guides/${guide.id}`)}>
+            {guide.data.category && <p class="page-eyebrow">{guide.data.category}</p>}
+            <h2>{guide.data.title}</h2>
+            <p>{guide.data.description}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">Aucun guide n'a encore été ajouté.</p>
+    )}
+  </section>
+</Layout>

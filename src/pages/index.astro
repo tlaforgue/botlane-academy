@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../utils/urls';
+
+const guides = (await getCollection('botlane-guides'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+---
+
+<Layout title="Accueil" description="Botlane Academy : guides, champions, synergies et matchups pour progresser sur la botlane.">
+  <section class="hero">
+    <p class="page-eyebrow">Apprendre · Comprendre · Progresser</p>
+    <h1 class="page-title">Maîtrise la botlane,<br /><span>du duo au teamfight.</span></h1>
+    <p class="page-description">
+      Un espace personnel pour comprendre les champions, les compositions de duo,
+      les matchups et les décisions qui font la différence sur la botlane.
+    </p>
+    <div class="hero__actions">
+      <a class="button button--primary" href={withBase('/guides')}>Explorer les guides</a>
+      <a class="button button--secondary" href={withBase('/champions')}>Découvrir les champions</a>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="section-heading">
+      <div>
+        <p class="page-eyebrow">Bibliothèque</p>
+        <h2>Guides récents</h2>
+      </div>
+      <a href={withBase('/guides')}>Tous les guides →</a>
+    </div>
+
+    {guides.length > 0 ? (
+      <div class="card-grid">
+        {guides.map((guide) => (
+          <a class="content-card" href={withBase(`/guides/${guide.id}`)}>
+            <h3>{guide.data.title}</h3>
+            <p>{guide.data.description}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">Les premiers guides arriveront ici.</p>
+    )}
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 6vw, 4.5rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    background:
+      radial-gradient(ellipse at 85% 20%, rgb(105 169 217 / 12%), transparent 36%),
+      radial-gradient(ellipse at 12% 100%, rgb(229 184 75 / 10%), transparent 40%),
+      var(--bg-surface);
+  }
+
+  .hero .page-title span {
+    color: var(--accent-primary);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .button--primary {
+    background: var(--accent-primary);
+    color: #17140c;
+  }
+
+  .button--primary:hover {
+    background: #f0cb70;
+  }
+
+  .button--secondary {
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .button--secondary:hover {
+    border-color: var(--accent-secondary);
+    background: var(--bg-surface-hover);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+  }
+</style>

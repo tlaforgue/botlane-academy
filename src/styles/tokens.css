@@ -1,0 +1,39 @@
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/chakra-petch/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  /* Palette provisoire : elle sera affinée pendant la phase DA. */
+  --bg-main: #10131b;
+  --bg-topbar: #0c0f16;
+  --bg-surface: #1b202c;
+  --bg-surface-hover: #252c3b;
+  --accent-primary: #e5b84b;
+  --accent-primary-soft: rgb(229 184 75 / 12%);
+  --accent-secondary: #69a9d9;
+  --text-primary: #e8eaf0;
+  --text-muted: #a5adbd;
+  --border-subtle: #303747;
+
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-body: 'Manrope', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --content-width: 1120px;
+  --radius: 10px;
+  --transition-fast: 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../../utils/urls';
+
+export async function getStaticPaths() {
+  const champions = await getCollection('champions');
+  return champions.map((champion) => ({
+    params: { id: champion.id },
+    props: { champion },
+  }));
+}
+
+const { champion } = Astro.props;
+const { Content } = await render(champion);
+---
+
+<Layout title={champion.data.name} description={`Fiche de ${champion.data.name} sur Botlane Academy.`}>
+  <a class="back-link" href={withBase('/champions')}>← Retour aux champions</a>
+  <article class="prose">
+    <p class="page-eyebrow">Fiche champion</p>
+    <h1>{champion.data.name}</h1>
+    {champion.data.title && <p>{champion.data.title}</p>}
+    <Content />
+  </article>
+</Layout>
+
+<style>
+  .back-link {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+</style>

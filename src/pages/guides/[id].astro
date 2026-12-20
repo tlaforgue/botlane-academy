@@ -1,0 +1,36 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+import { withBase } from '../../utils/urls';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('botlane-guides');
+  return guides.map((guide) => ({
+    params: { id: guide.id },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const { Content } = await render(guide);
+---
+
+<Layout title={guide.data.title} description={guide.data.description}>
+  <a class="back-link" href={withBase('/guides')}>← Retour aux guides</a>
+  <article class="prose">
+    <p class="page-eyebrow">Guide Botlane</p>
+    <Content />
+  </article>
+</Layout>
+
+<style>
+  .back-link {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+</style>
