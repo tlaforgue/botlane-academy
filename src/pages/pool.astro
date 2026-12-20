@@ -1,14 +1,290 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { withBase } from '../utils/urls';
+
+const champions = await getCollection('champions');
+const catalog = champions
+  .map(({ id, data }) => ({
+    id,
+    name: data.name,
+    title: data.title ?? '',
+    image: data.image ?? '',
+    splash: data.splash ?? data.image ?? '',
+    archetypes: data.archetypes ?? [],
+    difficulty: data.difficulty ?? '',
+    damageType: data.damageType ?? '',
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+
+const catalogJson = JSON.stringify(catalog).replace(/</g, '\\u003c');
+const defaultChampion = catalog.find((champion) => champion.id === 'smolder');
+const defaultCard = defaultChampion
+  ? {
+      id: 'smolder',
+      championId: defaultChampion.id,
+      status: 'learning',
+      tags: [],
+      notes: '',
+    }
+  : null;
 ---
 
-<Layout title="Pool personnel" description="Ton espace personnel pour suivre les champions de ton pool botlane.">
-  <header>
-    <p class="page-eyebrow">Espace personnel</p>
-    <h1 class="page-title">Pool personnel</h1>
-    <p class="page-description">Cette page accueillera la gestion de tes champions, de leur maîtrise et de tes notes personnelles.</p>
-  </header>
-  <section class="page-section">
-    <p class="empty-state">La gestion du pool sera développée dans une prochaine étape.</p>
-  </section>
+<Layout title="Pool personnel" description="Organise tes champions botlane, suis tes catégories de progression et conserve tes notes personnelles.">
+  <div class="pool-page">
+    <header class="pool-hero">
+      <div class="pool-hero__copy">
+        <p class="page-eyebrow"><span class="eyebrow-pip"></span> Espace personnel / Ma progression</p>
+        <h1 class="page-title">Mon pool <span>Botlane</span></h1>
+        <p class="page-description">Un espace pour suivre les champions que tu apprends, ceux avec lesquels tu es à l'aise et ceux que tu maîtrises.</p>
+      </div>
+      <div class="pool-hero__actions">
+        <a class="pool-link" href={withBase('/champions')}>Explorer les champions <span aria-hidden="true">↗</span></a>
+        <button class="pool-button pool-button--primary" id="add-champion-button" type="button">
+          <span aria-hidden="true">＋</span> Ajouter un champion
+        </button>
+      </div>
+    </header>
+
+    <section class="pool-overview" aria-label="Résumé du pool">
+      <div class="pool-overview__item">
+        <span class="pool-overview__label">Champions dans le pool</span>
+        <strong class="pool-overview__value" id="total-count">{defaultCard ? '01' : '00'}</strong>
+      </div>
+      <div class="pool-overview__item">
+        <span class="pool-overview__label">En apprentissage</span>
+        <strong class="pool-overview__value" id="learning-count">{defaultCard ? '01' : '00'}</strong>
+      </div>
+      <div class="pool-overview__item">
+        <span class="pool-overview__label">Confort</span>
+        <strong class="pool-overview__value" id="comfort-count">00</strong>
+      </div>
+      <div class="pool-overview__item">
+        <span class="pool-overview__label">Maîtrisés</span>
+        <strong class="pool-overview__value" id="mastered-count">00</strong>
+      </div>
+    </section>
+
+    <section class="pool-board" aria-label="Mes champions par niveau de progression">
+      <section class="pool-column pool-column--learning" data-pool-column="learning">
+        <header class="pool-column__header">
+          <div class="pool-column__heading">
+            <span class="pool-column__marker" aria-hidden="true"></span>
+            <div>
+              <h2>En apprentissage</h2>
+              <p>Les champions que tu travailles actuellement.</p>
+            </div>
+          </div>
+          <span class="pool-column__count" id="count-learning">{defaultCard ? '01' : '00'}</span>
+        </header>
+        <div class="pool-column__cards" id="cards-learning">
+          {defaultChampion && (
+            <article class="pool-card" data-champion-card="smolder">
+              <div class="pool-card__art">
+                <img src={defaultChampion.splash ?? defaultChampion.image} alt={`Illustration de ${defaultChampion.name}`} loading="lazy" />
+                <span class="pool-card__status">En apprentissage</span>
+              </div>
+              <div class="pool-card__body">
+                <div class="pool-card__identity">
+                  <div><h3>{defaultChampion.name}</h3><p>{defaultChampion.title}</p></div>
+                </div>
+                <p class="pool-card__empty-note">Ajoute tes tags et tes notes pour suivre ta progression.</p>
+                <div class="pool-card__actions"><button type="button" class="pool-card__edit" data-action="edit" data-id="smolder">Modifier</button><button type="button" class="pool-card__delete" data-action="delete" data-id="smolder" aria-label="Retirer Smolder du pool">Retirer</button></div>
+              </div>
+            </article>
+          )}
+        </div>
+        <p class="pool-column__empty" id="empty-learning" hidden>Aucun champion dans cette catégorie pour le moment.</p>
+      </section>
+
+      <section class="pool-column pool-column--comfort" data-pool-column="comfort">
+        <header class="pool-column__header">
+          <div class="pool-column__heading">
+            <span class="pool-column__marker" aria-hidden="true"></span>
+            <div>
+              <h2>Confort</h2>
+              <p>Les champions que tu sais jouer régulièrement.</p>
+            </div>
+          </div>
+          <span class="pool-column__count" id="count-comfort">00</span>
+        </header>
+        <div class="pool-column__cards" id="cards-comfort"></div>
+        <p class="pool-column__empty" id="empty-comfort">Tes champions confort apparaîtront ici.</p>
+      </section>
+
+      <section class="pool-column pool-column--mastered" data-pool-column="mastered">
+        <header class="pool-column__header">
+          <div class="pool-column__heading">
+            <span class="pool-column__marker" aria-hidden="true"></span>
+            <div>
+              <h2>Maîtrisés</h2>
+              <p>Les champions dont tu connais bien les limites.</p>
+            </div>
+          </div>
+          <span class="pool-column__count" id="count-mastered">00</span>
+        </header>
+        <div class="pool-column__cards" id="cards-mastered"></div>
+        <p class="pool-column__empty" id="empty-mastered">Tes champions maîtrisés apparaîtront ici.</p>
+      </section>
+    </section>
+
+    <aside class="pool-tip">
+      <span class="pool-tip__icon" aria-hidden="true">✦</span>
+      <p><strong>Un pool qui évolue avec toi.</strong> Déplace tes champions entre les trois catégories au fil de ta progression, puis ajoute des tags et des notes pour garder une trace de ce que tu travailles.</p>
+    </aside>
+    <p class="pool-feedback" id="pool-feedback" role="status" aria-live="polite"></p>
+  </div>
+
+  <dialog class="pool-dialog" id="champion-dialog" aria-labelledby="dialog-title">
+    <form class="pool-dialog__form" id="champion-form">
+      <header class="pool-dialog__header">
+        <div>
+          <p class="page-eyebrow">Gestion du pool</p>
+          <h2 id="dialog-title">Ajouter un champion</h2>
+        </div>
+        <button class="pool-dialog__close" id="close-dialog" type="button" aria-label="Fermer la fenêtre">×</button>
+      </header>
+
+      <label class="pool-field" id="champion-field">
+        <span>Champion</span>
+        <select id="champion-select" required>
+          <option value="">Sélectionner un champion</option>
+          {catalog.map((champion) => <option value={champion.id}>{champion.name}</option>)}
+        </select>
+        <small>Seuls les champions du catalogue qui ne sont pas déjà dans ton pool sont disponibles.</small>
+      </label>
+
+      <label class="pool-field">
+        <span>Statut</span>
+        <select id="status-select" required>
+          <option value="learning">En apprentissage</option>
+          <option value="comfort">Confort</option>
+          <option value="mastered">Maîtrisé</option>
+        </select>
+      </label>
+
+
+      <fieldset class="pool-field pool-tags-field">
+        <legend>Tags personnels</legend>
+        <div class="pool-tag-list" id="tag-list"><span class="pool-tag-list__empty">Aucun tag ajouté.</span></div>
+        <div class="pool-tag-entry">
+          <input id="tag-input" type="text" maxlength="24" placeholder="Ex. : Farming, Positionnement…" autocomplete="off" />
+          <button type="button" class="pool-button pool-button--secondary" id="add-tag-button">Ajouter</button>
+        </div>
+        <small>Appuie sur Entrée ou sur Ajouter pour créer un tag.</small>
+      </fieldset>
+
+      <label class="pool-field">
+        <span>Notes personnelles</span>
+        <textarea id="notes-input" rows="4" maxlength="2000" placeholder="Tes observations, tes axes de progression, les points à travailler…"></textarea>
+      </label>
+
+      <footer class="pool-dialog__footer">
+        <button class="pool-button pool-button--secondary" id="cancel-dialog" type="button">Annuler</button>
+        <button class="pool-button pool-button--primary" type="submit">Enregistrer</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="pool-catalog" set:html={catalogJson}></script>
+  <script>
+    import '../scripts/pool.ts';
+  </script>
 </Layout>
+
+<style is:global>
+  .pool-page { --pool-learning: #e5b84b; --pool-comfort: #78b9e5; --pool-mastered: #81c9a4; }
+  .pool-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .pool-hero__copy { max-width: 700px; }
+  .pool-hero .page-eyebrow { display: flex; align-items: center; gap: 0.55rem; }
+  .eyebrow-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 10px var(--accent-primary); }
+  .pool-hero .page-title span { color: var(--accent-primary); }
+  .pool-hero .page-description { max-width: 640px; }
+  .pool-hero__actions { display: flex; align-items: center; gap: 1rem; flex: 0 0 auto; }
+  .pool-link { color: var(--text-muted); font-size: 0.76rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .pool-link span { color: var(--accent-primary); }
+  .pool-link:hover { color: var(--accent-primary); }
+  .pool-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.65rem 0.9rem; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.76rem; font-weight: 700; transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast); }
+  .pool-button:hover { transform: translateY(-1px); }
+  .pool-button--primary { border-color: rgb(229 184 75 / 55%); background: linear-gradient(135deg, #e5b84b, #c99b35); color: #17130a; box-shadow: 0 8px 24px rgb(229 184 75 / 12%); }
+  .pool-button--primary:hover { background: #f0cb70; }
+  .pool-button--secondary { border-color: var(--border-strong); background: var(--bg-surface-hover); color: var(--text-primary); }
+  .pool-button--secondary:hover { border-color: var(--accent-secondary); color: var(--accent-secondary); }
+
+  .pool-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-top: 2.5rem; }
+  .pool-overview__item { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 76px; padding: 1rem 1.15rem; border: 1px solid var(--border-subtle); border-radius: var(--radius); background: linear-gradient(125deg, rgb(255 255 255 / 2%), transparent 75%), var(--bg-surface); }
+  .pool-overview__label { color: var(--text-muted); font-size: 0.72rem; }
+  .pool-overview__value { color: var(--text-primary); font: 700 1.55rem/1 var(--font-display); }
+
+  .pool-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 1rem; margin-top: 2.2rem; }
+  .pool-column { min-width: 0; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-large); background: linear-gradient(155deg, rgb(255 255 255 / 2%), transparent 60%), rgb(15 21 32 / 72%); }
+  .pool-column__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; min-height: 66px; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border-subtle); }
+  .pool-column__heading { display: flex; align-items: flex-start; gap: 0.65rem; }
+  .pool-column__marker { flex: 0 0 auto; width: 7px; height: 28px; margin-top: 2px; border-radius: 8px; background: var(--pool-learning); box-shadow: 0 0 14px rgb(229 184 75 / 25%); }
+  .pool-column--comfort .pool-column__marker { background: var(--pool-comfort); box-shadow: 0 0 14px rgb(120 185 229 / 25%); }
+  .pool-column--mastered .pool-column__marker { background: var(--pool-mastered); box-shadow: 0 0 14px rgb(129 201 164 / 25%); }
+  .pool-column__header h2 { margin: 0; color: var(--text-primary); font: 600 1rem/1.3 var(--font-display); }
+  .pool-column__header p { margin: 0.28rem 0 0; color: var(--text-faint); font-size: 0.63rem; line-height: 1.45; }
+  .pool-column__count { min-width: 28px; padding: 0.25rem 0.4rem; border: 1px solid rgb(229 184 75 / 27%); border-radius: 5px; background: var(--accent-primary-soft); color: var(--accent-primary); font: 500 0.68rem var(--font-mono); text-align: center; }
+  .pool-column--comfort .pool-column__count { border-color: rgb(120 185 229 / 27%); background: var(--accent-secondary-soft); color: var(--accent-secondary); }
+  .pool-column--mastered .pool-column__count { border-color: rgb(129 201 164 / 27%); background: rgb(129 201 164 / 9%); color: var(--pool-mastered); }
+  .pool-column__cards { display: grid; gap: 0.8rem; padding-top: 0.9rem; }
+  .pool-column__empty { margin: 0.9rem 0 0; padding: 1.2rem 0.7rem; border: 1px dashed var(--border-subtle); border-radius: 8px; color: var(--text-faint); font-size: 0.7rem; line-height: 1.55; text-align: center; }
+  .pool-column__empty[hidden] { display: none; }
+
+  .pool-card { overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 9px; background: var(--bg-surface); box-shadow: var(--shadow-card); animation: pool-card-in 220ms ease both; }
+  @keyframes pool-card-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  .pool-card__art { position: relative; display: flex; height: 126px; align-items: flex-end; overflow: hidden; background: linear-gradient(135deg, #273448, #111722); }
+  .pool-card__art::after { position: absolute; inset: 20% 0 0; background: linear-gradient(0deg, rgb(10 14 22 / 92%), transparent); content: ''; pointer-events: none; }
+  .pool-card__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 24%; transition: transform 300ms ease; }
+  .pool-card:hover .pool-card__art img { transform: scale(1.045); }
+  .pool-card__status { position: relative; z-index: 1; display: inline-flex; align-items: center; width: fit-content; margin: 0.7rem; padding: 0.3rem 0.55rem; border: 1px solid rgb(229 184 75 / 45%); border-radius: 999px; background: rgb(10 14 22 / 88%); color: var(--pool-learning); font: 500 0.62rem var(--font-mono); letter-spacing: 0.02em; line-height: 1.2; backdrop-filter: blur(6px); }
+  .pool-card[data-status="comfort"] .pool-card__status { border-color: rgb(120 185 229 / 38%); color: var(--pool-comfort); }
+  .pool-card[data-status="mastered"] .pool-card__status { border-color: rgb(129 201 164 / 38%); color: var(--pool-mastered); }
+  .pool-card__body { padding: 0.9rem; }
+  .pool-card__identity { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+  .pool-card__identity h3 { margin: 0; color: var(--text-primary); font: 700 1.05rem var(--font-display); }
+  .pool-card__identity p { margin: 0.1rem 0 0; color: var(--text-faint); font-size: 0.63rem; }
+  .pool-card__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.65rem; }
+  .pool-card__tag { padding: 0.22rem 0.4rem; border: 1px solid rgb(120 185 229 / 24%); border-radius: 4px; background: var(--accent-secondary-soft); color: var(--accent-secondary); font-size: 0.58rem; }
+  .pool-card__notes { display: -webkit-box; overflow: hidden; margin: 0.65rem 0 0; color: var(--text-muted); font-size: 0.68rem; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .pool-card__empty-note { margin: 0.65rem 0 0; color: var(--text-faint); font-size: 0.65rem; font-style: italic; }
+  .pool-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.85rem; padding-top: 0.65rem; border-top: 1px solid var(--border-subtle); }
+  .pool-card__actions button { padding: 0.25rem 0; border: 0; background: none; cursor: pointer; font-size: 0.67rem; font-weight: 700; }
+  .pool-card__edit { color: var(--accent-primary); }
+  .pool-card__edit:hover { color: var(--accent-primary-strong); }
+  .pool-card__delete { color: var(--text-faint); }
+  .pool-card__delete:hover { color: #f08a8a; }
+
+  .pool-tip { display: flex; align-items: flex-start; gap: 0.8rem; margin-top: 1.5rem; padding: 1rem 1.1rem; border: 1px solid rgb(120 185 229 / 20%); border-radius: var(--radius); background: linear-gradient(110deg, rgb(120 185 229 / 6%), transparent 75%), var(--bg-surface); }
+  .pool-tip__icon { color: var(--accent-secondary); font-size: 1.1rem; line-height: 1.3; }
+  .pool-tip p { margin: 0; color: var(--text-muted); font-size: 0.72rem; line-height: 1.6; }
+  .pool-tip strong { color: var(--text-primary); }
+  .pool-feedback { min-height: 1.2rem; margin: 0.75rem 0 0; color: var(--pool-mastered); font-size: 0.7rem; }
+
+  .pool-dialog { width: min(560px, calc(100% - 1.5rem)); max-width: none; max-height: min(90vh, 850px); padding: 0; overflow: auto; border: 1px solid var(--border-strong); border-radius: 14px; background: #101722; color: var(--text-primary); box-shadow: 0 24px 80px rgb(0 0 0 / 55%); }
+  .pool-dialog::backdrop { background: rgb(3 6 11 / 78%); backdrop-filter: blur(5px); }
+  .pool-dialog__form { display: grid; gap: 1.1rem; padding: 1.4rem; }
+  .pool-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border-subtle); }
+  .pool-dialog__header .page-eyebrow { margin-bottom: 0.3rem; }
+  .pool-dialog__header h2 { margin: 0; font: 700 1.5rem var(--font-display); }
+  .pool-dialog__close { width: 32px; height: 32px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-surface); color: var(--text-muted); cursor: pointer; font-size: 1.35rem; line-height: 1; }
+  .pool-field { display: grid; gap: 0.45rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .pool-field[hidden] { display: none; }
+  .pool-field > span, .pool-field legend { margin-bottom: 0.1rem; color: var(--text-primary); font-size: 0.75rem; font-weight: 700; }
+  .pool-field select, .pool-field textarea, .pool-field input { width: 100%; min-width: 0; padding: 0.7rem 0.75rem; border: 1px solid var(--border-strong); border-radius: 6px; background: #0b111b; color: var(--text-primary); font-size: 0.76rem; }
+  .pool-field select:disabled { opacity: 0.7; }
+  .pool-field small { color: var(--text-faint); font-size: 0.63rem; line-height: 1.5; }
+  .pool-field textarea { resize: vertical; }
+  .pool-tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; min-height: 25px; }
+  .pool-tag-list__empty { color: var(--text-faint); font-size: 0.68rem; font-style: italic; }
+  .pool-tag-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.28rem 0.45rem; border: 1px solid rgb(120 185 229 / 25%); border-radius: 5px; background: var(--accent-secondary-soft); color: var(--accent-secondary); font-size: 0.66rem; }
+  .pool-tag-chip button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font-size: 0.9rem; line-height: 1; }
+  .pool-tag-entry { display: flex; gap: 0.5rem; }
+  .pool-tag-entry input { flex: 1; }
+  .pool-dialog__footer { display: flex; justify-content: flex-end; gap: 0.6rem; padding-top: 0.9rem; border-top: 1px solid var(--border-subtle); }
+
+  @media (max-width: 1050px) { .pool-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pool-column--mastered { grid-column: 1 / -1; } .pool-column--mastered .pool-column__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .pool-hero { align-items: flex-start; flex-direction: column; } .pool-hero__actions { width: 100%; justify-content: space-between; } .pool-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pool-board { grid-template-columns: 1fr; } .pool-column--mastered { grid-column: auto; } .pool-column--mastered .pool-column__cards { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .pool-hero__actions { align-items: flex-start; flex-direction: column; } .pool-overview__item { min-height: 66px; padding: 0.8rem; } .pool-overview__label { font-size: 0.64rem; } .pool-dialog__form { padding: 1rem; } }
+</style>

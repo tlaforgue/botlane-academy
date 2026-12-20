@@ -1,39 +1,26 @@
-# Botlane Academy — Ajout du catalogue Champions
+# Botlane Academy — Correction du Pool personnel
+
+## Fichiers à intégrer
+
+Extraire le contenu de cette archive à la racine du dépôt `botlane-academy` :
+
+- `src/pages/pool.astro` — remplace la page Pool personnel.
+- `src/scripts/pool.ts` — remplace le script de gestion du pool.
+
+Aucune dépendance supplémentaire n'est requise.
+
+## Corrections apportées
+
+- Les styles des cartes sont désormais globaux afin de s'appliquer également au HTML généré dynamiquement par le script.
+- Le statut apparaît sous forme de badge compact sur l'illustration du champion.
+- L'illustration utilise le splash art du champion lorsqu'il est disponible.
+- Suppression du niveau de maîtrise en étoiles, de l'affichage « À évaluer » et du sélecteur correspondant. Les trois catégories restent le seul indicateur de progression.
+- Suppression du petit lien fléché qui apparaissait comme un bouton parasite sur la carte.
+- Les anciennes données `localStorage` sont conservées : le champ `mastery` obsolète est simplement ignoré à la lecture.
 
 ## Installation
 
-1. Décompresser cette archive à la racine du dépôt `botlane-academy`.
-2. Autoriser le remplacement de `src/content.config.ts` et des deux pages dans `src/pages/champions/`.
-3. Vérifier que les six fichiers Markdown ont été ajoutés dans `src/content/champions/`.
-4. Lancer `npm run dev`.
-
-## Pages à vérifier
-
-- `http://localhost:4321/botlane-academy/champions`
-- `http://localhost:4321/botlane-academy/champions/smolder`
-- `http://localhost:4321/botlane-academy/champions/aphelios`
-- `http://localhost:4321/botlane-academy/champions/sivir`
-- `http://localhost:4321/botlane-academy/champions/jhin`
-- `http://localhost:4321/botlane-academy/champions/varus`
-- `http://localhost:4321/botlane-academy/champions/ashe`
-
-## Fichiers inclus
-
-- `src/content.config.ts` : ajoute les métadonnées de description, d'illustration et d'ordre aux fiches champions.
-- `src/pages/champions/index.astro` : catalogue illustré, recherche et filtres d'archétypes.
-- `src/pages/champions/[id].astro` : modèle de fiche avec illustration, métadonnées et sommaire flottant.
-- `src/content/champions/*.md` : premières fiches Smolder, Aphelios, Sivir, Jhin, Varus et Ashe.
-
-## Images
-
-Les portraits et illustrations utilisent le CDN Data Dragon de Riot Games :
-- Portraits : version `16.24.1`.
-- Splash arts : illustration du skin de base (`_0`).
-
-Les images sont chargées depuis le CDN et ne sont pas copiées dans le dépôt. Elles nécessitent donc une connexion internet pour s'afficher.
-
-## Classification
-
-Les archétypes, niveaux de difficulté et types de dégâts sont des repères éditoriaux pour faciliter la navigation dans cette bibliothèque. Ils ne constituent pas une classification officielle Riot et restent modifiables dans le frontmatter des fichiers Markdown.
-
-Aucune dépendance npm supplémentaire n'est nécessaire.
+1. Extraire l'archive à la racine du projet.
+2. Remplacer les deux fichiers indiqués ci-dessus.
+3. Lancer `npm run dev`.
+4. Vérifier `http://localhost:4321/botlane-academy/pool`.
