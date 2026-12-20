@@ -4,107 +4,356 @@ import { getCollection } from 'astro:content';
 import { withBase } from '../utils/urls';
 
 const guides = (await getCollection('botlane-guides'))
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 3);
+  .sort((a, b) => a.data.order - b.data.order);
+
+const featuredGuide = guides[0];
+const featuredUpdatedDate = featuredGuide?.data.updatedDate
+  ? new Intl.DateTimeFormat('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(featuredGuide.data.updatedDate)
+  : null;
+
+const destinations = [
+  {
+    number: '01',
+    title: 'Guides botlane',
+    description: 'Les fondamentaux, la phase de lane, la macro et les teamfights.',
+    href: '/guides',
+    icon: 'book',
+    label: 'Bibliothèque',
+  },
+  {
+    number: '02',
+    title: 'Champions',
+    description: 'Comprendre les identités, les forces et les faiblesses des picks.',
+    href: '/champions',
+    icon: 'target',
+    label: 'Répertoire',
+  },
+  {
+    number: '03',
+    title: 'Matchups & synergies',
+    description: 'Lire les rapports de force et construire des duos cohérents.',
+    href: '/matchups',
+    icon: 'duo',
+    label: 'Jeu en duo',
+  },
+  {
+    number: '04',
+    title: 'Pool personnel',
+    description: 'Centraliser tes champions, tes notes et tes axes de progression.',
+    href: '/pool',
+    icon: 'layers',
+    label: 'Espace personnel',
+  },
+];
 ---
 
-<Layout title="Accueil" description="Botlane Academy : guides, champions, synergies et matchups pour progresser sur la botlane.">
-  <section class="hero">
-    <p class="page-eyebrow">Apprendre · Comprendre · Progresser</p>
-    <h1 class="page-title">Maîtrise la botlane,<br /><span>du duo au teamfight.</span></h1>
-    <p class="page-description">
-      Un espace personnel pour comprendre les champions, les compositions de duo,
-      les matchups et les décisions qui font la différence sur la botlane.
-    </p>
-    <div class="hero__actions">
-      <a class="button button--primary" href={withBase('/guides')}>Explorer les guides</a>
-      <a class="button button--secondary" href={withBase('/champions')}>Découvrir les champions</a>
-    </div>
-  </section>
+<Layout
+  title="Accueil"
+  description="Botlane Academy : comprendre les champions, les duos et les décisions qui font la différence sur la botlane."
+>
+  <div class="home-page">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero__copy">
+        <p class="page-eyebrow home-hero__eyebrow">
+          <span class="eyebrow-pip" aria-hidden="true"></span>
+          LEARNING HUB <span class="eyebrow-divider">/</span> BOTLANE
+        </p>
 
-  <section class="page-section">
-    <div class="section-heading">
-      <div>
-        <p class="page-eyebrow">Bibliothèque</p>
-        <h2>Guides récents</h2>
+        <h1 class="home-hero__title" id="home-title">
+          La botlane<br />
+          <span>se joue à deux.</span>
+        </h1>
+
+        <p class="home-hero__description">
+          Comprendre les champions, lire les duos et prendre les bonnes décisions.
+          Un espace personnel pour progresser sur toute la botlane, de la phase de lane aux teamfights.
+        </p>
+
+        <div class="home-hero__actions">
+          <a class="button button--primary" href={withBase('/guides')}>
+            Explorer les guides
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+          </a>
+          <a class="button button--secondary" href={withBase('/champions')}>
+            Voir les champions
+          </a>
+        </div>
+
+        <div class="home-hero__footnote">
+          <span class="footnote-line" aria-hidden="true"></span>
+          <span>APPRENDRE <b>·</b> COMPRENDRE <b>·</b> PROGRESSER</span>
+        </div>
       </div>
-      <a href={withBase('/guides')}>Tous les guides →</a>
-    </div>
 
-    {guides.length > 0 ? (
-      <div class="card-grid">
-        {guides.map((guide) => (
-          <a class="content-card" href={withBase(`/guides/${guide.id}`)}>
-            <h3>{guide.data.title}</h3>
-            <p>{guide.data.description}</p>
+      <div class="home-hero__visual" role="img" aria-label="Illustration schématique d'un duo botlane">
+        <div class="visual-topline">
+          <span>DUO SYSTEM</span>
+          <span class="visual-topline__status"><i></i> ONLINE</span>
+        </div>
+
+        <div class="duo-diagram" aria-hidden="true">
+          <div class="diagram-grid"></div>
+          <div class="diagram-ring diagram-ring--outer"></div>
+          <div class="diagram-ring diagram-ring--middle"></div>
+          <div class="diagram-ring diagram-ring--inner"></div>
+          <div class="diagram-cross diagram-cross--horizontal"></div>
+          <div class="diagram-cross diagram-cross--vertical"></div>
+          <div class="diagram-link"></div>
+
+          <div class="duo-node duo-node--carry">
+            <span class="duo-node__symbol duo-node__symbol--carry"><i></i><i></i><i></i></span>
+            <span class="duo-node__role">BOTLANE</span>
+            <strong>Carry</strong>
+          </div>
+
+          <div class="duo-node duo-node--support">
+            <span class="duo-node__symbol duo-node__symbol--support"><i></i><i></i></span>
+            <span class="duo-node__role">PARTNER</span>
+            <strong>Support</strong>
+          </div>
+
+          <div class="diagram-core">
+            <span>2V2</span>
+            <small>SYNERGIE</small>
+          </div>
+
+          <span class="diagram-coordinate diagram-coordinate--top">01 / LANE</span>
+          <span class="diagram-coordinate diagram-coordinate--bottom">02 / TEAMFIGHT</span>
+          <span class="diagram-marker diagram-marker--one"></span>
+          <span class="diagram-marker diagram-marker--two"></span>
+        </div>
+
+        <div class="visual-footer">
+          <span>POSITION <b>·</b> TEMPO <b>·</b> COORDINATION</span>
+          <span class="visual-footer__index">BA / 001</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section explore-section" aria-labelledby="explore-title">
+      <div class="section-heading">
+        <div>
+          <p class="page-eyebrow">Ton espace de progression</p>
+          <h2 id="explore-title">Explorer Botlane Academy</h2>
+        </div>
+        <span class="section-index">01 — 04</span>
+      </div>
+
+      <div class="destination-grid">
+        {destinations.map((destination) => (
+          <a class="destination-card" href={withBase(destination.href)}>
+            <div class="destination-card__topline">
+              <span class="destination-card__number">{destination.number}</span>
+              <span class="destination-card__label">{destination.label}</span>
+            </div>
+            <span class="destination-card__icon" aria-hidden="true">
+              {destination.icon === 'book' && (
+                <svg viewBox="0 0 32 32"><path d="M5.5 7.5c4.2-1.6 8-.8 10.5 1.4v17c-2.5-2.2-6.3-3-10.5-1.4v-17Z"/><path d="M26.5 7.5c-4.2-1.6-8-.8-10.5 1.4v17c2.5-2.2 6.3-3 10.5-1.4v-17Z"/><path d="M9 12h3.5M9 16h3.5M19.5 12H23M19.5 16H23"/></svg>
+              )}
+              {destination.icon === 'target' && (
+                <svg viewBox="0 0 32 32"><circle cx="14" cy="18" r="10"/><circle cx="14" cy="18" r="5"/><path d="m14 18 12-12M20 6h6v6"/></svg>
+              )}
+              {destination.icon === 'duo' && (
+                <svg viewBox="0 0 32 32"><circle cx="10" cy="12" r="5"/><circle cx="22" cy="20" r="5"/><path d="M13.5 15.5 18.5 16.5M5 25c1.7-2.5 4-3.5 7-3M20 10c2.7-.8 5-.2 7 1.5"/></svg>
+              )}
+              {destination.icon === 'layers' && (
+                <svg viewBox="0 0 32 32"><path d="m16 4 12 6-12 6L4 10l12-6Z"/><path d="m4 16 12 6 12-6M4 22l12 6 12-6"/></svg>
+              )}
+            </span>
+            <h3>{destination.title}</h3>
+            <p>{destination.description}</p>
+            <span class="destination-card__link">
+              Découvrir
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+            </span>
           </a>
         ))}
       </div>
-    ) : (
-      <p class="empty-state">Les premiers guides arriveront ici.</p>
-    )}
-  </section>
+    </section>
+
+    <section class="home-section featured-section" aria-labelledby="featured-title">
+      <div class="section-heading">
+        <div>
+          <p class="page-eyebrow">Pour bien commencer</p>
+          <h2 id="featured-title">À lire en premier</h2>
+        </div>
+        <a class="section-link" href={withBase('/guides')}>
+          Toute la bibliothèque
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+        </a>
+      </div>
+
+      {featuredGuide ? (
+        <a class="featured-guide" href={withBase(`/guides/${featuredGuide.id}`)}>
+          <div class="featured-guide__visual" aria-hidden="true">
+            <span class="featured-guide__visual-label">FIELD NOTES</span>
+            <span class="featured-guide__visual-number">01</span>
+            <div class="featured-guide__target"><i></i><i></i><i></i></div>
+            <span class="featured-guide__visual-caption">BOTLANE / KNOWLEDGE</span>
+          </div>
+          <div class="featured-guide__content">
+            <div class="featured-guide__meta">
+              <span>{featuredGuide.data.category ?? 'FONDAMENTAUX'}</span>
+              {featuredUpdatedDate && <span>Mis à jour le {featuredUpdatedDate}</span>}
+            </div>
+            <h3>{featuredGuide.data.title}</h3>
+            <p>{featuredGuide.data.description}</p>
+            <span class="featured-guide__read">
+              Lire le guide
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>
+            </span>
+          </div>
+          <span class="featured-guide__corner" aria-hidden="true">↗</span>
+        </a>
+      ) : (
+        <p class="empty-state">Le premier guide sera mis en avant ici dès qu'il sera publié.</p>
+      )}
+    </section>
+
+    <section class="home-principles" aria-label="Les grands axes de Botlane Academy">
+      <div class="home-principles__intro">
+        <p class="page-eyebrow">Une vision du jeu</p>
+        <h2>Un duo.<br /><span>Plusieurs dimensions.</span></h2>
+      </div>
+      <div class="principle-item">
+        <span class="principle-item__number">01</span>
+        <h3>Comprendre la lane</h3>
+        <p>Waves, trades, pression et resets : construire une phase de lane cohérente.</p>
+      </div>
+      <div class="principle-item">
+        <span class="principle-item__number">02</span>
+        <h3>Lire le duo</h3>
+        <p>Identifier les synergies, les menaces et les conditions de victoire de chaque composition.</p>
+      </div>
+      <div class="principle-item">
+        <span class="principle-item__number">03</span>
+        <h3>Jouer les combats</h3>
+        <p>Travailler le placement, le choix des cibles et la coordination avec son équipe.</p>
+      </div>
+    </section>
+  </div>
 </Layout>
 
 <style>
-  .hero {
+  .home-page {
+    display: grid;
+    gap: clamp(3.75rem, 7vw, 6rem);
+  }
+
+  .home-hero {
     position: relative;
-    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(330px, 0.92fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    min-height: 440px;
+    padding: clamp(1.7rem, 5vw, 3.8rem);
     overflow: hidden;
-    padding: clamp(2rem, 6vw, 4.5rem);
+    isolation: isolate;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-large);
     background:
-      linear-gradient(115deg, rgb(20 27 40 / 98%) 0%, rgb(20 27 40 / 91%) 58%, rgb(20 27 40 / 75%) 100%),
-      var(--bg-surface);
+      radial-gradient(ellipse at 87% 45%, rgb(120 185 229 / 10%), transparent 27rem),
+      linear-gradient(120deg, rgb(20 27 40 / 98%), rgb(14 20 30 / 96%));
     box-shadow: var(--shadow-card);
   }
 
-  .hero::after {
+  .home-hero::before {
     position: absolute;
     z-index: -1;
-    top: 50%;
-    right: clamp(-5rem, 5vw, 3rem);
-    width: clamp(230px, 32vw, 390px);
-    aspect-ratio: 1;
-    border: 1px solid rgb(229 184 75 / 17%);
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, transparent 0 22%, rgb(120 185 229 / 7%) 22.2% 22.8%, transparent 23% 45%, rgb(229 184 75 / 10%) 45.2% 45.7%, transparent 46%),
-      repeating-radial-gradient(circle, transparent 0 58px, rgb(120 185 229 / 6%) 59px 60px);
+    inset: 0;
+    background-image: linear-gradient(rgb(255 255 255 / 2.2%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 2.2%) 1px, transparent 1px);
+    background-size: 46px 46px;
     content: '';
-    transform: translateY(-50%);
+    mask-image: linear-gradient(90deg, transparent 8%, #000 100%);
     pointer-events: none;
   }
 
-  .hero .page-title span {
+  .home-hero__copy {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+  }
+
+  .home-hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .eyebrow-pip,
+  .visual-topline__status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    box-shadow: 0 0 12px rgb(229 184 75 / 55%);
+  }
+
+  .eyebrow-divider {
+    color: var(--text-faint);
+  }
+
+  .home-hero__title {
+    margin: 0;
+    font: 700 clamp(2.8rem, 5.5vw, 4.65rem) / 1.02 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+
+  .home-hero__title span {
     color: var(--accent-primary);
   }
 
-  .hero__actions {
+  .home-hero__description {
+    max-width: 540px;
+    margin: 1.3rem 0 0;
+    color: var(--text-muted);
+    font-size: clamp(0.94rem, 1.2vw, 1.04rem);
+    line-height: 1.8;
+  }
+
+  .home-hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 2rem;
-  }
-
-  .hero .page-description {
-    position: relative;
-    z-index: 1;
+    margin-top: 1.8rem;
   }
 
   .button {
     display: inline-flex;
+    min-height: 46px;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0.65rem 1rem;
+    gap: 0.7rem;
+    padding: 0.72rem 1.05rem;
     border: 1px solid transparent;
     border-radius: 7px;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 700;
     text-decoration: none;
-    transition: background var(--transition-fast), border-color var(--transition-fast);
+    transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .button svg,
+  .section-link svg,
+  .destination-card__link svg,
+  .featured-guide__read svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .button--primary {
@@ -113,17 +362,267 @@ const guides = (await getCollection('botlane-guides'))
   }
 
   .button--primary:hover {
-    background: #f0cb70;
+    background: var(--accent-primary-strong);
   }
 
   .button--secondary {
-    border-color: var(--border-subtle);
+    border-color: var(--border-strong);
+    background: rgb(255 255 255 / 2%);
     color: var(--text-primary);
   }
 
   .button--secondary:hover {
     border-color: var(--accent-secondary);
-    background: var(--bg-surface-hover);
+    background: var(--accent-secondary-soft);
+  }
+
+  .home-hero__footnote {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 2rem;
+    color: var(--text-faint);
+    font: 500 0.61rem var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  .home-hero__footnote b {
+    padding-inline: 0.2rem;
+    color: var(--accent-primary);
+  }
+
+  .footnote-line {
+    width: 27px;
+    height: 1px;
+    background: var(--accent-primary);
+  }
+
+  .home-hero__visual {
+    position: relative;
+    min-width: 0;
+    padding: 0.8rem 0.9rem 0.75rem;
+    border: 1px solid rgb(120 185 229 / 17%);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgb(7 12 20 / 78%), rgb(17 25 37 / 82%));
+    box-shadow: 0 20px 55px rgb(0 0 0 / 22%), inset 0 1px rgb(255 255 255 / 3%);
+  }
+
+  .visual-topline,
+  .visual-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--text-faint);
+    font: 500 0.58rem var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .visual-topline__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #91c9a6;
+  }
+
+  .visual-topline__status i {
+    width: 6px;
+    height: 6px;
+    background: #75c894;
+    box-shadow: 0 0 10px rgb(117 200 148 / 50%);
+  }
+
+  .duo-diagram {
+    position: relative;
+    display: grid;
+    min-height: 285px;
+    place-items: center;
+    overflow: hidden;
+    margin-block: 0.55rem;
+  }
+
+  .diagram-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.42;
+    background-image: linear-gradient(rgb(120 185 229 / 7%) 1px, transparent 1px), linear-gradient(90deg, rgb(120 185 229 / 7%) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse, #000 12%, transparent 76%);
+  }
+
+  .diagram-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    aspect-ratio: 1;
+    border: 1px solid rgb(120 185 229 / 15%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .diagram-ring--outer { width: 270px; }
+  .diagram-ring--middle { width: 204px; border-style: dashed; border-color: rgb(229 184 75 / 22%); }
+  .diagram-ring--inner { width: 124px; border-color: rgb(120 185 229 / 20%); }
+
+  .diagram-cross {
+    position: absolute;
+    background: rgb(120 185 229 / 10%);
+  }
+
+  .diagram-cross--horizontal { width: 88%; height: 1px; }
+  .diagram-cross--vertical { width: 1px; height: 88%; }
+
+  .diagram-link {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 148px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
+    transform: translate(-50%, -50%) rotate(-24deg);
+    opacity: 0.8;
+  }
+
+  .duo-node {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    width: 112px;
+    min-height: 92px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgb(26 37 52 / 97%), rgb(12 18 28 / 97%));
+    box-shadow: 0 10px 24px rgb(0 0 0 / 25%);
+  }
+
+  .duo-node--carry {
+    top: 18%;
+    left: 8%;
+    border-color: rgb(229 184 75 / 42%);
+  }
+
+  .duo-node--support {
+    right: 7%;
+    bottom: 17%;
+    border-color: rgb(120 185 229 / 42%);
+  }
+
+  .duo-node__role {
+    color: var(--text-faint);
+    font: 500 0.52rem var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .duo-node strong {
+    color: var(--text-primary);
+    font: 600 0.95rem var(--font-display);
+  }
+
+  .duo-node__symbol {
+    display: flex;
+    height: 23px;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .duo-node__symbol--carry i {
+    display: block;
+    width: 4px;
+    height: 17px;
+    border-radius: 3px;
+    background: var(--accent-primary);
+    transform: skew(-16deg);
+  }
+
+  .duo-node__symbol--carry i:nth-child(2) { height: 22px; }
+  .duo-node__symbol--carry i:nth-child(3) { height: 12px; }
+
+  .duo-node__symbol--support i {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid var(--accent-secondary);
+    border-radius: 50%;
+  }
+
+  .duo-node__symbol--support i + i {
+    width: 7px;
+    height: 7px;
+    margin-left: -5px;
+    background: var(--bg-surface);
+  }
+
+  .diagram-core {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    width: 65px;
+    height: 65px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    border: 1px solid rgb(229 184 75 / 45%);
+    border-radius: 50%;
+    background: #111a27;
+    box-shadow: 0 0 0 7px rgb(229 184 75 / 4%), 0 0 30px rgb(229 184 75 / 12%);
+  }
+
+  .diagram-core span {
+    color: var(--accent-primary);
+    font: 700 1.03rem var(--font-display);
+  }
+
+  .diagram-core small {
+    color: var(--text-faint);
+    font: 500 0.39rem var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .diagram-coordinate {
+    position: absolute;
+    color: var(--text-faint);
+    font: 500 0.48rem var(--font-mono);
+    letter-spacing: 0.1em;
+  }
+
+  .diagram-coordinate--top { top: 8%; right: 7%; }
+  .diagram-coordinate--bottom { bottom: 7%; left: 7%; }
+
+  .diagram-marker {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--accent-secondary);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgb(120 185 229 / 55%);
+  }
+
+  .diagram-marker--one { top: 28%; right: 25%; }
+  .diagram-marker--two { bottom: 25%; left: 27%; border-color: var(--accent-primary); }
+
+  .visual-footer {
+    padding-top: 0.55rem;
+    border-top: 1px solid rgb(255 255 255 / 6%);
+    font-size: 0.52rem;
+  }
+
+  .visual-footer b {
+    color: var(--accent-primary);
+    padding-inline: 0.18rem;
+  }
+
+  .visual-footer__index {
+    color: var(--accent-secondary);
+  }
+
+  .home-section {
+    min-width: 0;
   }
 
   .section-heading {
@@ -131,9 +630,433 @@ const guides = (await getCollection('botlane-guides'))
     align-items: end;
     justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .section-heading .page-eyebrow {
+    margin-bottom: 0.35rem;
   }
 
   .section-heading h2 {
     margin: 0;
+    color: var(--text-primary);
+    font: 600 clamp(1.45rem, 2.8vw, 1.85rem) / 1.2 var(--font-display);
+  }
+
+  .section-index {
+    color: var(--text-faint);
+    font: 500 0.64rem var(--font-mono);
+    letter-spacing: 0.1em;
+  }
+
+  .destination-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .destination-card {
+    position: relative;
+    display: flex;
+    min-height: 244px;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.15rem;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    background: linear-gradient(145deg, rgb(255 255 255 / 2.4%), transparent 65%), var(--bg-surface);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+  }
+
+  .destination-card::after {
+    position: absolute;
+    right: -34px;
+    bottom: -50px;
+    width: 130px;
+    height: 130px;
+    border: 1px solid rgb(120 185 229 / 8%);
+    border-radius: 50%;
+    content: '';
+    transition: transform 220ms ease, border-color 220ms ease;
+  }
+
+  .destination-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(229 184 75 / 42%);
+    background: var(--bg-surface-hover);
+  }
+
+  .destination-card:hover::after {
+    transform: scale(1.2);
+    border-color: rgb(229 184 75 / 19%);
+  }
+
+  .destination-card__topline {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .destination-card__number,
+  .destination-card__label {
+    color: var(--text-faint);
+    font: 500 0.57rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .destination-card__label {
+    text-align: right;
+    letter-spacing: 0.04em;
+  }
+
+  .destination-card__icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin-top: 1.4rem;
+    border: 1px solid rgb(229 184 75 / 22%);
+    border-radius: 9px;
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+  }
+
+  .destination-card__icon svg {
+    width: 27px;
+    height: 27px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .destination-card h3 {
+    margin: 1rem 0 0;
+    font: 600 1.05rem / 1.25 var(--font-display);
+  }
+
+  .destination-card p {
+    margin: 0.55rem 0 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.79rem;
+    line-height: 1.65;
+  }
+
+  .destination-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    color: var(--accent-primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--accent-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .section-link:hover {
+    color: var(--text-primary);
+  }
+
+  .featured-guide {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(190px, 0.62fr) minmax(0, 1.38fr) 44px;
+    min-height: 208px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-large);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .featured-guide:hover {
+    transform: translateY(-2px);
+    border-color: rgb(229 184 75 / 48%);
+  }
+
+  .featured-guide__visual {
+    position: relative;
+    display: flex;
+    min-height: 208px;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.1rem;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 49%, rgb(229 184 75 / 13%), transparent 36%),
+      linear-gradient(145deg, #182438, #0d1420);
+  }
+
+  .featured-guide__visual::before {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px);
+    background-size: 23px 23px;
+    content: '';
+  }
+
+  .featured-guide__visual-label,
+  .featured-guide__visual-caption,
+  .featured-guide__visual-number {
+    position: relative;
+    z-index: 1;
+    color: var(--text-muted);
+    font: 500 0.55rem var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .featured-guide__visual-number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: rgb(229 184 75 / 19%);
+    font: 700 5.8rem / 1 var(--font-display);
+    transform: translate(-50%, -50%);
+  }
+
+  .featured-guide__target {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 112px;
+    height: 112px;
+    border: 1px solid rgb(229 184 75 / 40%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .featured-guide__target i {
+    position: absolute;
+    inset: 17px;
+    border: 1px solid rgb(120 185 229 / 35%);
+    border-radius: 50%;
+  }
+
+  .featured-guide__target i:nth-child(2) { inset: 36px; border-color: rgb(229 184 75 / 55%); }
+  .featured-guide__target i:nth-child(3) { top: 50%; bottom: auto; left: -12px; right: -12px; height: 1px; border: 0; border-top: 1px solid rgb(120 185 229 / 35%); border-radius: 0; }
+
+  .featured-guide__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .featured-guide__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-faint);
+    font: 500 0.58rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .featured-guide__meta span:first-child {
+    color: var(--accent-primary);
+  }
+
+  .featured-guide__content h3 {
+    max-width: 630px;
+    margin: 0.7rem 0 0;
+    font: 600 clamp(1.2rem, 2vw, 1.55rem) / 1.25 var(--font-display);
+  }
+
+  .featured-guide__content p {
+    max-width: 650px;
+    margin: 0.6rem 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.7;
+  }
+
+  .featured-guide__read {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: auto;
+    color: var(--accent-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .featured-guide__corner {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    align-self: start;
+    border-left: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--accent-primary);
+    font-size: 1.15rem;
+  }
+
+  .home-principles {
+    display: grid;
+    grid-template-columns: 1.1fr repeat(3, 1fr);
+    gap: 1.4rem;
+    padding: clamp(1.4rem, 3.5vw, 2.2rem);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-large);
+    background: linear-gradient(120deg, rgb(120 185 229 / 4%), transparent 50%), var(--bg-surface);
+  }
+
+  .home-principles__intro .page-eyebrow {
+    margin-bottom: 0.6rem;
+  }
+
+  .home-principles__intro h2 {
+    margin: 0;
+    font: 600 clamp(1.4rem, 2.5vw, 1.85rem) / 1.2 var(--font-display);
+  }
+
+  .home-principles__intro h2 span {
+    color: var(--accent-primary);
+  }
+
+  .principle-item {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--border-strong);
+  }
+
+  .principle-item__number {
+    color: var(--accent-secondary);
+    font: 500 0.62rem var(--font-mono);
+  }
+
+  .principle-item h3 {
+    margin: 0.65rem 0 0;
+    font: 600 0.98rem var(--font-display);
+  }
+
+  .principle-item p {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 1020px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 0.85fr);
+      gap: 1.5rem;
+    }
+
+    .destination-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-principles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .home-principles__intro {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .home-hero {
+      grid-template-columns: 1fr;
+      padding: clamp(1.4rem, 5vw, 2rem);
+    }
+
+    .home-hero__visual {
+      width: min(100%, 480px);
+      margin-inline: auto;
+    }
+
+    .featured-guide {
+      grid-template-columns: 1fr 40px;
+    }
+
+    .featured-guide__visual {
+      grid-column: 1 / -1;
+      min-height: 145px;
+    }
+
+    .featured-guide__content {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .featured-guide__corner {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .home-principles {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    .home-principles__intro {
+      grid-column: auto;
+    }
+
+    .principle-item {
+      padding: 0.2rem 0 0.2rem 1rem;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .home-hero__title {
+      font-size: clamp(2.5rem, 12vw, 3.4rem);
+    }
+
+    .home-hero__actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .button {
+      width: 100%;
+    }
+
+    .destination-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .destination-card {
+      min-height: 210px;
+    }
+
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .section-index {
+      display: none;
+    }
+
+    .duo-node {
+      width: 98px;
+      min-height: 84px;
+    }
+
+    .duo-node--carry { left: 2%; }
+    .duo-node--support { right: 2%; }
   }
 </style>

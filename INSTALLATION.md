@@ -1,27 +1,18 @@
-# Botlane Academy — icônes de rôles officielles
+# Botlane Academy — Page d'accueil
 
 ## Installation
 
 1. Décompresser cette archive à la racine du dépôt local `botlane-academy`.
-2. Accepter le remplacement des fichiers existants dans `src/components/`.
-3. Lancer `npm run dev` et vérifier la barre League Academy sur ordinateur et mobile.
-4. Si le rendu convient, committer puis pousser la modification sur `main`.
+2. Accepter le remplacement de `src/pages/index.astro`.
+3. Lancer `npm run dev` et vérifier la page d'accueil sur ordinateur et mobile.
+4. Si le résultat convient, enregistrer puis pousser la modification sur `main`.
 
-Cette mise à jour ne modifie aucune dépendance npm et aucune configuration de déploiement.
+Cette mise à jour ne modifie aucune dépendance, aucun contenu Markdown, ni les composants de navigation déjà validés.
 
-## Correspondance des icônes
+## Contenu
 
-- Top → `icon-position-top.png`
-- Jungle → `icon-position-jungle.png`
-- Mid → `icon-position-middle.png`
-- Botlane / Bottom → `icon-position-bottom.png`
-- Support / Utility → `icon-position-utility.png`
-
-Les images sont chargées depuis les ressources du client League of Legends mises à disposition par CommunityDragon. Elles restent hébergées à l'extérieur du dépôt pour cette version du patch.
-
-## Attribution
-
-Les icônes et éléments graphiques de League of Legends appartiennent à Riot Games. Les fichiers sont distribués par CommunityDragon, un projet communautaire indépendant. Riot Games ne sponsorise pas et n'endosse pas CommunityDragon.
-
-Source du répertoire d'icônes :
-https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/
+- Hero de présentation avec accès direct aux guides et aux champions.
+- Raccourcis vers les quatre rubriques principales.
+- Mise en avant automatique du premier guide selon son champ `order`.
+- Présentation des trois grands axes pédagogiques du site.
+- Mise en page responsive, sans JavaScript ajouté.
